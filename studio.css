@@ -1,0 +1,44 @@
+.prefs,.filters,.layers,.marktools,.readings{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.prefs{color:#bfc4cd;font-size:14px;margin-bottom:12px;gap:12px}
+.prefs select{height:34px;border-radius:8px;font-size:14px}
+.filters{margin-bottom:18px}
+.filters button,.layers button{font-size:14px;border-radius:9px;border:1px solid var(--line);color:#c7cbd2;height:39px;padding:0 16px}
+.filters button[aria-pressed=true],.layers button[aria-pressed=true]{background:#bbf75b1a;color:var(--lime);border-color:#a8ee5569}
+#cards.library{grid-template-columns:repeat(auto-fit,minmax(225px,1fr))}
+.tile{padding:15px 18px;background:#191c21;border:1px solid var(--line);display:grid;grid-template-columns:1fr auto;text-align:left;height:auto;gap:3px}
+.tile:hover{border-color:var(--lime)}.tile span{color:var(--muted);font-size:14px;grid-row:2}.tile i{grid-row:1/3;grid-column:2}
+.grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}
+.grid>div:first-child{min-width:0}
+#studio{padding:17px;container-type:inline-size}
+#layers,.layers{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.layers button{padding:3px;height:auto;min-height:40px;font-size:14px;letter-spacing:-.04em}
+.caption{color:#b7bec5;font-size:14px;margin:14px 0}.caption em{color:var(--lime);font-style:normal}.caption b{color:#5cd6ff}.caption strong{color:#ffbf49}
+#angles,#moments{display:grid;grid-template-columns:repeat(4,1fr);border-radius:10px;gap:4px;background:#101216;padding:11px 4px}
+#angles div,#moments div{color:#b1b8c2;text-align:center;font-size:14px}
+#angles b,#moments b{display:block;color:white;font:600 19px/1.5 Arial;font-variant-numeric:tabular-nums;margin-top:4px}
+#moments b{color:#ffbf49}
+.side{margin:10px 0}
+#sample{color:var(--muted)}
+#studio h3,#timing h3{font-size:17px}
+#studio h4{font-size:15px;margin:15px 0 7px}
+.controlGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.controlGrid label,#mech details label{color:#c6ccd4;font-size:14px;min-width:0}
+#mech input,#mech select{width:100%;max-width:100%;border-radius:8px;background-color:#0f1216;border:1px solid #40444b;height:42px;font-size:15px;display:block;padding-left:12px;margin-top:4px}
+#mech input{color:white}#mech input:focus{outline:1px solid var(--lime)}
+#mech,.trace{margin-top:18px;padding-top:15px;border-top:1px solid var(--line)}
+#mech p,#timing p,#mech details{font-size:14px;margin:10px 0}#mech summary{color:var(--lime);cursor:pointer}
+.marktools{margin-top:15px}.marktools button{font-size:14px;padding:0 8px;height:39px}
+.callout{color:#defea8;padding:12px;background:#222a1e;border-radius:9px}.readings b{font-size:16px}
+#graph{width:100%;height:106px;cursor:crosshair;display:block;margin-top:10px;background:#12151a;border-radius:10px}
+#curve{height:35px;font-size:14px}.trace .muted{font-variant-numeric:tabular-nums;font-size:13px;margin-top:6px}
+#sampleTime{flex-shrink:0}
+#segments .row{padding:6px 0;border-bottom:1px solid var(--line)}
+#timing table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+#timing td,#timing th{padding:9px 4px;border-bottom:1px solid #353943;text-align:right}
+#timing td:first-child,#timing th:first-child{text-align:left}#timing th{color:#b4bbc7;font-weight:500}
+#timing tr:last-child td{color:var(--lime)}#type{max-width:66%;text-overflow:ellipsis}
+#screen canvas{cursor:crosshair}
+@media(max-width:950px){.grid{grid-template-columns:minmax(0,1fr)}.grid>div:first-child{display:contents}.grid .player{order:0}.grid #credit{order:3}.grid #sidebar{order:2}.grid #studio{order:1;margin:0}#cards.library{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){#hero{min-height:0}.prefs{margin:10px 0;font-size:13px}.prefs select{height:34px}.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.filters button{padding:0 4px;height:36px;font-size:13px}.tile{padding:12px;grid-template-columns:1fr}.tile i{display:none}.tile strong{font-size:15px}.tile span{font-size:12px}.grid{margin-bottom:14px}#studio{padding:11px}#timing table{font-size:13px}.layers button{font-size:13px;min-height:37px;padding:2px;line-height:1.1}.controlGrid{gap:7px}#angles b,#moments b{font-size:17px}#angles div,#moments div{font-size:13px}.caption{font-size:13px}#mech select{font-size:14px}.marktools{gap:5px}.marktools button{font-size:13px}.layers button:last-child{letter-spacing:-.09em}.heading{flex-wrap:wrap}}
+@container(max-width:320px){.layers{grid-template-columns:repeat(3,1fr)}.controlGrid{grid-template-columns:1fr}.trace .row{flex-wrap:wrap}}
+@media print{#studio .layers,.marktools,#csv,.prefs,#graph,.caption,#mech details{display:none}#studio{break-inside:avoid}}

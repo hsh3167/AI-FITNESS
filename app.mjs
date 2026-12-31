@@ -1,5 +1,8 @@
-import {muscleMap,focusMuscle} from './muscles.mjs'
-import {moves,analyze,good} from './engine.mjs'
+import {spec,categories,labels,autoIds} from './program.mjs'
+import {createStudio} from './studio.mjs'
+import {render} from './layers.mjs'
+import {muscleMap,focusMuscle} from './muscles.mjs?v=30'
+import {moves,analyze,good} from './engine.mjs?v=30'
 const $=s=>document.querySelector(s),v=$('video'),c=$('canvas'),ctx=c.getContext('2d')
 const paths={cloud:'M6 19a5 5 0 0 1-1-10 7 7 0 0 1 14 1 4.5 4.5 0 0 1-.5 9H6Z',upload:'M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6',play:'M6 4l13 8-13 8Z',pause:'M8 5v14m8-14v14',lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 4v3',video:'M3 6h12v12H3zM15 10l6-3v10l-6-3',next:'M9 6l6 6-6 6'}
 const icon=k=>'<svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="'+paths[k]+'"/></svg>'
@@ -21,17 +24,42 @@ let toastTimeout
 function toast(t){$('#toast').hidden=false;$('#toast').textContent=t;clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>$('#toast').hidden=true,4400)}
 const type=$('#type')
 type.add(new Option('종목 선택',''))
-for(const [m,d] of Object.entries(moves)){
- const btn=document.createElement('button');btn.className='card';btn.innerHTML=pose(m)+'<strong>'+d[0]+'</strong><span>'+d[1]+' 촬영</span><i>'+icon('next')+'</i>'
- btn.onclick=()=>{modal(d[0],'<h3>'+d[1]+' 촬영</h3><p>'+d[5]+'</p><button class="lime" id="manual">이 종목으로 영상 선택</button>'+muscleMap(m,true)+'<h3>동작 포인트</h3><p>'+d[6]+'</p>');$('#manual').onclick=()=>choose(m)}
- $('#cards').append(btn);type.add(new Option(d[0],m))
+const filters=$('#filters'),cards=$('#cards')
+const list=[...Object.keys(moves)]
+function menuOptions(select){
+ for(const [cat,title] of categories.entries()){
+ const g=document.createElement('optgroup');g.label=title
+ for(const m of list.filter(k=>spec[k].cat===cat))g.append(new Option(spec[m].name,m))
+ select.append(g)
+ }
 }
-$('#guide').onclick=()=>modal('촬영 가이드','<h3>한 영상에 한 사람, 한 종목</h3><p>가로와 세로 모두 가능합니다. 전신이 잘 보이도록 고정한 상태에서 같은 동작을 2~10회 촬영하세요. 시작과 끝에 잠시 기본 자세를 유지해 주세요.</p><h3>촬영 방향</h3><p>스쿼트, 런지, 루마니안 데드리프트, 푸시업은 측면에서, 숄더프레스는 정면에서 찍으세요.</p><h3>영상 형식</h3><p>최대 3분, MP4(H.264) 권장. 이 브라우저에서 재생 가능한 영상을 사용하세요. 주변 사람과 거울 속 인물이 겹치지 않도록 해 주세요.</p>')
-$('#info').onclick=()=>modal('분석 기준 및 한계','<p>MoveNet으로 초당 약 8번 관절 위치를 추정합니다. 화면에 투영된 두 신체 분절 사이의 각도로 움직임을 비교합니다. 관절을 펼 때 약 180°이며 화면 각도와 가림에 따라 오차가 생깁니다.</p><p>다섯 종목의 움직임 규칙으로 분류합니다. 다른 운동이나 유사 변형을 잘못 분류할 수 있으니 결과에서 종목을 확인하세요. 기구와 중량은 인식하지 않습니다.</p><p>편 자세에서 시작해 굽힌 뒤 다시 편 구간을 셉니다. 한쪽 관절을 기준으로 하며 런지는 더 굽힌 무릎, 숄더프레스는 보이는 양팔의 평균을 사용합니다.</p><p>표시한 부위는 운동별 일반적인 주동근과 보조근입니다. 실제 근활성도나 부상 여부를 판단할 수 없습니다. 비교 기준은 시험용이며 통증이 있으면 동작을 중단하세요.</p><p><a href="https://www.acefitness.org/resources/everyone/exercise-library/" target="_blank" rel="noopener">ACE 운동 가이드</a> · <a href="./LICENSE-TensorFlow.txt">TensorFlow 라이선스</a> · <a href="./LICENSE-Anatomy.txt">근육 지도 라이선스</a></p>')
+menuOptions(type)
+function guide(m){
+ const d=moves[m]
+ modal(d[0],'<h3>'+d[1]+' 촬영 · '+(spec[m].auto?'자동 판별 후보':'직접 선택')+'</h3><p>'+d[5]+'</p><button class="lime" id="manual">이 종목으로 영상 선택</button>'+muscleMap(m,true)+'<h3>동작 포인트</h3><p>'+d[6]+'</p>')
+ $('#manual').onclick=()=>choose(m)
+}
+function menu(cat=-1){
+ cards.innerHTML=''
+ const feature=cat===-1
+ cards.className=feature?'':'library'
+ filters.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i-1===cat)))
+ for(const m of list.filter(m=>feature?art[m]:cat===4||spec[m].cat===cat)){
+ const d=moves[m],btn=document.createElement('button')
+ btn.className=feature?'card':'tile'
+ btn.innerHTML=(feature?pose(m):'')+'<strong>'+d[0]+'</strong><span>'+d[1]+' 촬영'+(feature?'':' · '+(spec[m].auto?'자동 후보':'직접 선택'))+'</span><i>'+icon('next')+'</i>'
+ btn.onclick=()=>guide(m);cards.append(btn)
+ }
+}
+;['기본 5',...categories,'전체 32'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>menu(i-1);filters.append(b)})
+menu()
+$('#guide').onclick=()=>modal('촬영 가이드','<h3>한 사람 · 한 종목</h3><p>카메라를 고정하고 전신과 기구를 담아 주세요. 운동 선택에서 종목을 누르면 권장 방향이 보입니다. 정지 동작은 실제 버티는 구간만, 반복 동작은 처음 자세로 돌아오기까지 찍으세요.</p><h3>분석 속도</h3><p>초당 8·15·30번 영상에서 표본을 뽑습니다. 원본보다 높은 설정은 새 정보를 만들 수 없고 처리 시간이 길어집니다. 최대 3분, MP4(H.264) 권장입니다.</p><h3>중량 분석</h3><p>측면 또는 정면에서 운동 방향과 나란한 기준 길이를 준비하세요. 운동역학에서 영상 위 양 끝점을 지정하고 실제 길이와 중량을 입력합니다.</p>')
+$('#info').onclick=()=>modal('분석 기준 및 한계','<p>MoveNet 단일 인물 모델로 추정한 2D 관절과 운동 규칙을 사용합니다. 32종 중 '+autoIds.size+'가지가 자동 판별 후보이며 기구와 변형 동작은 직접 확인하세요. 여러 사람, 거울, 가림, 카메라 이동은 큰 오차를 만듭니다.</p><p>팔꿈치와 무릎은 펴면 약 180°입니다. 몸통과 위팔 사이 각도를 어깨 각도로 표시합니다. 비교 점선은 자신의 첫 반복입니다. 플랭크는 추적 가능 시간, 좌우 교대 동작은 선택한 쪽의 주기입니다. 백분율 변위는 화면상 몸통 길이 기준입니다.</p><p>근육은 운동별 대표 위치를 겹쳐 그립니다. 교정은 확인할 구간을 제시하는 시험용 규칙입니다. 통증이 있으면 동작을 멈추세요.</p><p><a href="https://www.kinovea.org/tools/references/2009%20-%20Winter%20-%20Table%204.1%20-%20Anthropometric%20data.pdf" target="_blank" rel="noopener">Winter 분절 자료</a> · <a href="https://www.acefitness.org/resources/everyone/exercise-library/" target="_blank" rel="noopener">ACE 운동 가이드</a> · <a href="./LICENSE-TensorFlow.txt">TensorFlow</a> · <a href="./LICENSE-Anatomy.txt">근육 지도</a></p>')
+let studio,rate=8,chosen='',frameIndex=0
 let session=0,url,frames=[],result,manual='',demo=false,running=false,localId,model
 const time=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 function clearVideo(){
- session++;running=false;v.pause();v.removeAttribute('src');v.load()
+ session++;running=false;studio=null;c.onclick=null;c.style.pointerEvents='none';$('#studio').hidden=true;$('#studio').innerHTML='';$('#timing').hidden=true;v.pause();v.removeAttribute('src');v.load()
  if(url)URL.revokeObjectURL(url)
  url=null;result=null;frames=[];ctx.clearRect(0,0,c.width,c.height)
 }
@@ -74,7 +102,7 @@ async function loadModel(){
 }
 const controls=['#play','#speed','#seek']
 async function start(file,m){
- clearVideo();const id=session;running=true;$('#bones').checked=true;localId=crypto.randomUUID();demo=!file
+ clearVideo();const id=session;running=true;rate=+$('#fps').value;$('#side').value='auto';$('#sample').textContent=rate+' fps';localId=crypto.randomUUID();demo=!file
  show('analysis');$('#details').innerHTML='';$('#progress').hidden=false;$('#result').hidden=true;$('#credit').hidden=!demo
  $('#current').textContent=demo?'예시 영상 분석':'영상 분석';$('#progress p').textContent='분석하는 동안 화면을 열어 두세요.';$('#status').textContent='영상 준비 중';$('progress').value=0
  controls.forEach(k=>$(k).disabled=true);$('#seek').value=0;$('#time').textContent='0:00';$('#live').textContent='';v.playbackRate=1;$('#speed').textContent='1×'
@@ -91,45 +119,34 @@ async function start(file,m){
  const net=await loadModel()
  if(id!==session)return
 
- const n=Math.ceil(v.duration*8)
+ const n=Math.ceil(v.duration*rate)
  for(let j=0;j<n;j++){
- const t=j/8
+ const t=j/rate
  if(j)await waitFor('seeked',()=>v.currentTime=t)
  if(id!==session)return
  b.drawImage(v,0,0,c.width,c.height)
  const p=net(buf)
  frames.push({t,p})
- draw(p);$('progress').value=(j+1)*100/n;$('#status').textContent='동작 분석 중 · '+Math.round((j+1)*100/n)+'%'
+ render(c,frames,null,[],j,{mode:"bones"});$('progress').value=(j+1)*100/n;$('#status').textContent='동작 분석 중 · '+Math.round((j+1)*100/n)+'%'
  }
  running=false;controls.forEach(k=>$(k).disabled=false)
  $('#progress').hidden=true;$('#result').hidden=false;report(m)
  }catch(e){
  if(id!==session)return
- running=false;console.warn(e);$('#status').textContent=/영상|길이/.test(e.message)?e.message:'분석 모델을 시작하지 못했어요. 최신 Chrome 또는 Safari에서 다시 열어 주세요.';$('#progress p').textContent='다른 영상을 선택하거나 처음으로 돌아가세요.'
- }
-}
-function draw(p){
- ctx.clearRect(0,0,c.width,c.height)
- if(!$('#bones').checked||!p.length)return
- const u=Math.max(1,Math.max(c.width,c.height)/420)
- ctx.lineWidth=1.7*u;ctx.shadowColor='#000';ctx.shadowBlur=3;ctx.strokeStyle='#baff44'
- for(const [a,b] of [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,31],[28,32]]){
- if(good(p[a])&&good(p[b])){ctx.beginPath();ctx.moveTo(p[a].x,p[a].y);ctx.lineTo(p[b].x,p[b].y);ctx.stroke()}
- }
- for(const j of [11,12,13,14,15,16,23,24,25,26,27,28,31,32])if(good(p[j])){
- ctx.fillStyle='white';ctx.beginPath();ctx.arc(p[j].x,p[j].y,u*2.4,0,Math.PI*2);ctx.fill();ctx.stroke()
+ running=false;console.warn(e.stack);$('#status').textContent=/영상|길이/.test(e.message)?e.message:'분석 모델을 시작하지 못했어요. 최신 Chrome 또는 Safari에서 다시 열어 주세요.';$('#progress p').textContent='다른 영상을 선택하거나 처음으로 돌아가세요.'
  }
 }
 function sync(){
  if(!v.src)return
  $('#seek').value=v.currentTime;$('#time').textContent=time(v.currentTime)
  if(!running&&frames.length){
- const j=Math.min(frames.length-1,Math.round(v.currentTime*8));draw(frames[j].p)
+ const j=Math.min(frames.length-1,Math.round(v.currentTime*rate))
+ if(j!==frameIndex){studio?.update(j);frameIndex=j}
  const val=result?.a[j]?.[result.key]
- $('#live').textContent=result?.m&&Number.isFinite(val)?moves[result.m][2]+' '+Math.round(val)+'°':''
+ $('#live').textContent=result?.m&&Number.isFinite(val)?moves[result.m][2]+' '+val.toFixed(1)+spec[result.m].unit:''
  }
 }
-v.ontimeupdate=sync;v.onseeked=sync;$('#bones').onchange=sync
+v.ontimeupdate=sync;v.onseeked=sync
 function tick(){sync();if(!v.paused)requestAnimationFrame(tick)}
 v.onplay=()=>{$('#play').innerHTML=icon('pause');tick()};v.onpause=()=>$('#play').innerHTML=icon('play')
 $('#play').onclick=()=>v.paused?v.play():v.pause()
@@ -137,41 +154,48 @@ $('#speed').onclick=()=>{v.playbackRate=v.playbackRate===1?.5:v.playbackRate===.
 $('#seek').oninput=e=>v.currentTime=+e.target.value
 function jump(t){v.pause();v.currentTime=t;sync();if(innerWidth<950)$('#screen').scrollIntoView({block:'center'})}
 type.onchange=()=>report(type.value)
+$('#side').onchange=()=>report(chosen)
 function report(m){
- result=analyze(frames,m)
- const r=result,d=moves[r.m],a=r.reps
+ chosen=m;v.pause()
+ result=analyze(frames,m,$('#side').value)
+ const r=result,d=moves[r.m],a=r.reps,sp=spec[r.m]
  type.value=r.m;type.options[0].textContent='자동 판별'
- $('#hint').textContent=r.err||(m?'직접 선택':'자동 판별')+' · 주요 관절 추적률 '+r.coverage+'%'
+ $('#hint').textContent=(r.err||(m?'직접 선택':'자동 추정 · 종목을 확인하세요'))+' · '+(r.side?'오른쪽':'왼쪽')+(d?' 주요 관절':' 몸통')+' 추적 '+r.coverage+'%'
  $('#current').textContent=(demo?'예시 · ':'')+(r.err?'분석 확인':d[0]+' 분석 결과')
  $('#details').innerHTML='';$('#stats').innerHTML=''
- if(r.err){if(!demo&&read().some(x=>x.id===localId))write(read().filter(x=>x.id!==localId));jump(0);return}
- const row={id:localId,date:new Date().toISOString(),m:r.m,reps:a.map(x=>({t:x.t,min:x.min})),coverage:r.coverage}
+ $('#timing').hidden=!!r.err
+ frameIndex=-1;studio=createStudio(frames,r,jump,v,c)
+ if(r.err){if(d)$('#stats').innerHTML=muscleMap(r.m);if(!demo&&read().some(x=>x.id===localId))write(read().filter(x=>x.id!==localId));jump(0);return}
+ const row={id:localId,date:new Date().toISOString(),m:r.m,reps:a.map(x=>({t:x.t,min:x.min})),coverage:r.coverage,seconds:Math.min(r.seconds,v.duration),side:r.side,peak:r.peak}
  $('#stats').innerHTML=stats(row)+muscleMap(r.m)+'<div class="notes"><h3>자세 체크</h3>'+r.notes.map(n=>'<button data-t="'+n.t+'"><b>'+time(n.t)+'</b>'+n.title+'<p>'+n.msg+'</p></button>').join('')+'</div>'
- $('#details').innerHTML='<div class="panel"><h3>반복별 '+d[2]+' 각도</h3><p>가장 굽힌 순간의 화면상 각도입니다. 반복을 선택하면 해당 장면으로 이동합니다.</p><div class="rep">'+a.map((x,i)=>'<button data-t="'+x.t+'">'+(i+1)+'회<b>'+x.min+'°</b><span>'+time(x.t)+'</span></button>').join('')+'</div><p>'+(demo?'같은 동작을 3번 반복한 예시입니다. 개인 운동 기록에는 저장하지 않습니다.':'원본 영상은 저장하지 않습니다. 촬영 방향이 같은 기록끼리 비교해 주세요.')+'</p><div class="save"><button id="export" class="outline">분석 기록 저장</button><button id="print" class="outline">보고서 인쇄 / PDF</button></div></div>'
- document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>jump(+b.dataset.t))
+ $('#details').innerHTML='<div class="panel">'+(r.hold?'':'<h3>반복별 '+d[2]+'</h3><p>'+(r.peak?'최댓값':'최솟값')+'을 누르면 해당 순간으로 이동합니다. '+sp.tip+'</p><div class="rep">'+a.map((x,i)=>'<button data-t="'+x.t+'">'+(i+1)+'회<b>'+x.min+sp.unit+'</b><span>'+time(x.t)+'</span></button>').join('')+'</div>')+'<p>'+(demo?'같은 동작을 3번 반복한 예시입니다. 기록에 저장되지 않습니다.':'원본 영상은 저장하지 않습니다. 촬영 방향이 같은 기록끼리 비교하세요.')+'</p><div class="save"><button id="export" class="outline">분석 기록 저장</button><button id="print" class="outline">보고서 인쇄 / PDF</button></div></div>'
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{studio.setMode('compare');jump(+b.dataset.t)})
  $('#print').onclick=()=>print()
  $('#export').onclick=()=>output({...row,demo})
  if(!demo){save(row);autoSave(row)}
- jump(a[0].t)
+ jump(r.first)
 }
 const key='formfitHistoryV1'
 function valid(r){
- return r&&Object.hasOwn(moves,r.m)&&typeof r.m==='string'&&typeof r.id==='string'&&/^[\da-f-]{36}$/i.test(r.id)&&typeof r.date==='string'&&Number.isFinite(Date.parse(r.date))&&Array.isArray(r.reps)&&r.reps.length>0&&r.reps.length<=450&&r.reps.every(x=>x&&Number.isFinite(x.t)&&x.t>=0&&x.t<=181&&Number.isInteger(x.min)&&x.min>=0&&x.min<=180)
+ return r&&Object.hasOwn(moves,r.m)&&typeof r.m==='string'&&typeof r.id==='string'&&/^[\da-f-]{36}$/i.test(r.id)&&typeof r.date==='string'&&Number.isFinite(Date.parse(r.date))&&Array.isArray(r.reps)&&(spec[r.m].hold?Number.isFinite(r.seconds)&&r.seconds>0&&r.seconds<=181:r.reps.length>0)&&r.reps.length<=900&&r.reps.every(x=>x&&Number.isFinite(x.t)&&x.t>=0&&x.t<=181&&Number.isInteger(x.min)&&Math.abs(x.min)<=5000)
 }
 function read(){try{return JSON.parse(localStorage.getItem(key)||'[]').filter(valid)}catch{return []}}
 function write(list){try{localStorage.setItem(key,JSON.stringify(list.slice(0,100)));return true}catch{toast('기기 저장 공간을 확인하세요. 분석 기록을 파일로 저장할 수 있어요.');return false}}
 function save(r){return write([r,...read().filter(x=>x.id!==r.id)].sort((x,y)=>Date.parse(y.date)-Date.parse(x.date)))}
 const avg=r=>Math.round(r.reps.reduce((s,x)=>s+x.min,0)/r.reps.length)
 function stats(r){
- return '<div class="metrics"><div><span>반복 횟수</span><b>'+r.reps.length+'회</b></div><div><span>평균 굽힘각</span><b>'+avg(r)+'°</b></div><div><span>최소 각도</span><b>'+Math.min(...r.reps.map(x=>x.min))+'°</b></div></div>'
+ const d=spec[r.m]
+ if(d.hold)return '<div class="metrics"><div><span>추적 시간</span><b>'+r.seconds.toFixed(1)+'초</b></div></div>'
+ const value=(r.peak?Math.max:Math.min)(...r.reps.map(x=>x.min))
+ return '<div class="metrics"><div><span>반복 횟수</span><b>'+r.reps.length+'회</b></div><div><span>정점 평균</span><b>'+avg(r)+d.unit+'</b></div><div><span>'+(r.peak?'최댓값':'최솟값')+'</span><b>'+value+d.unit+'</b></div></div>'
 }
 function records(){
  const list=read();$('#log').innerHTML=list.length?'':'<div class="panel">저장된 기록이 없습니다. 영상을 분석하면 여기에 표시됩니다.</div>'
  list.forEach((r,i)=>{
- const d=moves[r.m],prev=list.slice(i+1).find(x=>x.m===r.m),card=document.createElement('div')
+ const d=moves[r.m],prev=list.slice(i+1).find(x=>x.m===r.m&&!!x.peak===!!r.peak&&x.side===r.side),card=document.createElement('div')
  card.className='panel'
- const delta=prev?avg(r)-avg(prev):0
- card.innerHTML='<div class="row"><h3>'+d[0]+'</h3><span class="muted">'+new Date(r.date).toLocaleString('ko-KR')+'</span></div>'+stats(r)+'<p>'+d[2]+' · '+(prev?'직전 평균 굽힘각 대비 '+(delta>0?'+':'')+delta+'°':'이전 비교 기록 없음')+'</p><div class="save"><button class="outline">파일 저장</button><button class="flat">기기 기록 삭제</button><button class="flat openHistoryMap">근육 지도</button></div>'
+ const delta=prev?(spec[r.m].hold?+(r.seconds-prev.seconds).toFixed(1):avg(r)-avg(prev)):0
+ card.innerHTML='<div class="row"><h3>'+d[0]+'</h3><span class="muted">'+new Date(r.date).toLocaleString('ko-KR')+'</span></div>'+stats(r)+'<p>'+d[2]+' · '+(prev?'직전 기록 대비 '+(delta>0?'+':'')+delta+(spec[r.m].hold?'초':spec[r.m].unit):'이전 비교 기록 없음')+'</p><div class="save"><button class="outline">파일 저장</button><button class="flat">기기 기록 삭제</button><button class="flat openHistoryMap">근육 지도</button></div>'
  const [out,del,map]=card.querySelectorAll('button');map.onclick=()=>openMuscles(r.m)
  out.onclick=()=>output(r)
  del.onclick=()=>{if(confirm('이 브라우저에서만 해당 기록을 지울까요?')){write(read().filter(x=>x.id!==r.id));records()}}
@@ -184,7 +208,7 @@ $('#json').onchange=async e=>{
  let n=0
  for(const file of [...e.target.files].slice(0,100)){
  try{if(file.size>500000)continue;const raw=JSON.parse(await file.text());if(valid(raw)&&!raw.demo&&!read().some(r=>r.id===raw.id)){
- const {id,date,m,reps}=raw;if(save({id,date,m,reps:reps.map(({t,min})=>({t,min}))}))n++
+ const {id,date,m,reps}=raw;if(save({id,date,m,peak:!!raw.peak,side:raw.side===1?1:0,seconds:spec[m].hold?raw.seconds:0,reps:reps.map(({t,min})=>({t,min}))}))n++
  }}catch{}
  }
  records();toast(n+'건 추가 · 중복, 예시 및 잘못된 파일 제외')
@@ -214,7 +238,7 @@ $('#storage').onclick=()=>{
 function openMuscles(m){
  modal('근육 지도','<select id="mapType" aria-label="근육 지도 운동 종목"></select><div id="mapView"></div>')
  const select=$('#mapType')
- for(const [id,d] of Object.entries(moves))select.add(new Option(id==='hinge'?'루마니안 데드리프트':d[0],id))
+ menuOptions(select)
  select.value=m
  select.onchange=()=>{$('#mapView').innerHTML=muscleMap(select.value,true)}
  select.onchange()
@@ -225,5 +249,5 @@ document.addEventListener('click',e=>{
  if(!map)return
  if(e.target.closest('.openMap')){openMuscles(map.dataset.move);return}
  const choice=e.target.closest('[data-muscle],[data-region],.resetMap')
- if(choice)focusMuscle(map,choice.dataset.muscle||choice.dataset.region)
+ if(choice){focusMuscle(map,choice.dataset.muscle||choice.dataset.region);if(map.closest('#stats')&&!result?.err){studio?.highlight(map.dataset.focus);if(innerWidth<950)$('#screen').scrollIntoView({block:'center'})}}
 })

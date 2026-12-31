@@ -1,35 +1,26 @@
 import {anatomy} from './anatomy.mjs'
 
 // These surface regions illustrate typical muscle groups. They are not EMG data.
-export const groups={
- quad:['대퇴사두근','허벅지 앞쪽','굽힌 무릎을 펴며 일어날 때 힘을 냅니다.'],
- glute:['대둔근','엉덩이 뒤쪽','굽힌 고관절을 펴서 몸을 일으킵니다.'],
- add:['내전근','허벅지 안쪽','다리를 몸 중앙으로 모으고 고관절을 안정시키는 데 관여합니다.'],
- core:['몸통 안정근','복부와 허리','몸통이 흔들리지 않도록 지지합니다. 그림에는 복부와 허리의 대표 부위를 표시했습니다.'],
- pec:['대흉근','가슴 앞쪽','팔을 몸 앞쪽으로 모아 바닥을 밀어내는 데 힘을 냅니다.'],
- tri:['상완삼두근','위팔 뒤쪽','팔꿈치를 펴는 역할을 합니다.'],
- frontDelt:['전면 삼각근','어깨 앞쪽','위팔을 몸 앞쪽으로 움직이는 데 관여합니다.'],
- abs:['복부 근육','배 앞쪽과 옆쪽','골반이 처지지 않도록 몸통을 지지합니다.'],
- med:['중둔근','엉덩이 위·바깥쪽','한쪽 다리에 무게를 실을 때 골반을 안정시킵니다.'],
- ham:['햄스트링','허벅지 뒤쪽','고관절을 펴거나 무릎을 굽히는 데 관여합니다.'],
- back:['척추기립근','척추 양옆의 허리 부위','상체를 숙인 상태에서 척추를 지지합니다. 허리 쪽의 대표 위치를 표시했습니다.'],
- delt:['삼각근','어깨 앞쪽과 옆쪽','팔을 들어 올립니다. 어깨 앞쪽과 옆쪽을 중심으로 표시했습니다.'],
- trap:['승모근','목 뒤와 등 위쪽','팔을 머리 위로 올릴 때 견갑골의 회전을 돕습니다.'],
- serr:['전거근','겨드랑이 아래 옆구리','견갑골을 갈비뼈에 밀착시키고 위쪽으로 회전하도록 돕습니다.']
-}
-export const targets={
- squat:['quad','glute','add','core'],push:['pec','tri','frontDelt','abs'],
- lunge:['quad','glute','med','ham'],hinge:['glute','ham','back','add'],
- press:['delt','tri','trap','serr']
+import {groups,targets} from './program.mjs'
+export {groups,targets}
+const extra={
+ Front:{
+  flex:['M281 636Q308 643 342 689L335 734Q299 707 281 636Z','M443 636Q416 643 382 689L389 734Q425 707 443 636Z'],
+  brach:['M214 438Q207 485 181 496L201 514Q223 490 214 438Z','M510 438Q517 485 543 496L523 514Q501 490 510 438Z']},
+ Back:{supra:['M979 322Q999 303 1054 302L1062 329L1010 347Z','M1193 322Q1173 303 1118 302L1110 329L1162 347Z']}
 }
 function key(view,part,i,m){
+ const has=id=>targets[m].includes(id)
  if(part==='gluteal')return i%2?'glute':'med'
- if(part==='lower-back')return i===1||i===2?(m==='squat'?'core':'back'):null
- if(part==='obliques'&&m==='press')return [0,1,2,8,9,10].includes(i)?'serr':null
- if(part==='obliques'||part==='abs')return m==='squat'?'core':'abs'
- if(part==='deltoids')return view==='Front'?(m==='push'?'frontDelt':'delt'):null
+ if(part==='lower-back')return i===1||i===2?(has('back')?'back':'core'):null
+ if(part==='obliques'&&has('serr')&&[0,1,2,8,9,10].includes(i))return 'serr'
+ if(part==='obliques'&&has('oblique'))return 'oblique'
+ if(part==='obliques'||part==='abs')return has('abs')?'abs':'core'
+ if(part==='deltoids')return view==='Front'?(has('frontDelt')?'frontDelt':'delt'):null
  if(part==='hamstring'&&[0,7].includes(i))return null
- return {chest:'pec',adductors:'add',quadriceps:'quad',hamstring:'ham',trapezius:'trap',triceps:'tri'}[part]
+ if(part==='upper-back')return [1,5].includes(i)?'lat':'upper'
+ if(part==='calves')return view==='Back'&&[1,3,6,7].includes(i)?'soleus':'calf'
+ return {chest:'pec',adductors:'add',quadriceps:'quad',hamstring:'ham',trapezius:'trap',triceps:'tri',biceps:'bi',forearm:'fore',tibialis:'tib'}[part]
 }
 function figure(view,m){
  const label=view==='Front'?'앞면':'뒷면',paths={}
@@ -40,6 +31,7 @@ function figure(view,m){
  paths[name]=(paths[name]||'')+'<path d="'+d+'"/>'
  })
  }
+ for(const [k,ds] of Object.entries(extra[view]))if(targets[m].includes(k))paths[k]=ds.map(d=>'<path d="'+d+'"/>').join('')
  const content=Object.entries(paths).map(([k,p])=>k==='base'?'<g>'+p+'</g>':'<g data-region="'+k+'" class="'+(targets[m].indexOf(k)<2?'mainMuscle':'helperMuscle')+'"><title>'+groups[k][0]+'</title>'+p+'</g>').join('')
  const desc=Object.keys(paths).filter(k=>k!=='base').map(k=>groups[k][0]).join(', ')
  return '<figure><svg role="img" aria-label="'+label+' '+desc+'" viewBox="'+(view==='Front'?0:724)+' 76 724 1290">'+content+'</svg><figcaption>'+label+'</figcaption></figure>'
