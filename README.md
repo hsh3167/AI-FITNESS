@@ -32,3 +32,9 @@ TensorFlow.js와 MoveNet SinglePose Lightning으로 초당 약 8프레임을 처
 - sample.mp4 · Danielflefil, [Bodyweight Squats.gif](https://commons.wikimedia.org/wiki/File:Bodyweight_Squats.gif), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). MP4 변환, 축소, 3회 반복. 수정한 예시 영상에도 같은 라이선스를 적용합니다.
 - [ACE Exercise Library](https://www.acefitness.org/resources/everyone/exercise-library/) 동작 설명 참고
 - 첫 화면의 운동 사진은 AI로 제작한 일러스트레이션입니다. 표시된 관절선은 설명용입니다.
+
+## 근육 지도
+
+첫 화면의 근육 지도, 종목별 촬영 가이드, 분석 결과 및 기록에서 해당 운동의 앞뒤 근육을 볼 수 있습니다. 연두색으로 주동근을, 하늘색으로 보조·안정근을 표시합니다. 색이 있는 부위 또는 이름을 누르면 해당 근육의 위치와 역할을 확인할 수 있습니다. 지도는 대표 부위에 대한 해설이며 근활성도 측정이나 개인별 부하 계산에 사용하지 않습니다.
+
+- 인체 SVG 경로는 [react-native-body-highlighter 3.2.0](https://github.com/HichamELBSI/react-native-body-highlighter) 자료를 편집해 사용했습니다. Copyright (c) 2022 ELABBASSI Hicham, MIT 라이선스는 LICENSE-Anatomy.txt를 참조하세요.

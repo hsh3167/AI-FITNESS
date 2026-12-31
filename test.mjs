@@ -16,3 +16,16 @@ assert.equal(cycles(samples.slice(0,12),'knee').length,0)
 assert.equal(cycles(samples.filter(f=>f.t<1||f.t>2),'knee').length,2)
 assert.ok(analyze(samples.map(f=>({t:f.t,p:[]}))).err)
 console.log('10 checks passed')
+import {muscleMap,groups,targets} from './muscles.mjs'
+import {moves} from './engine.mjs'
+for (const [m,labels] of Object.entries(moves)){
+ const map=muscleMap(m)
+ assert.equal((map.match(/<figure>/g)||[]).length,2)
+ assert.equal((map.match(/data-muscle=/g)||[]).length,4)
+ assert.deepEqual(targets[m].map(k=>groups[k][0]),[labels[3],labels[4]].join(' · ').split(' · '))
+ for (const id of targets[m]){
+   assert.ok(map.includes('data-region="'+id+'"'),m+' missing region '+id)
+   assert.ok(map.includes('data-muscle="'+id+'"'))
+ }
+}
+console.log('All five muscle maps match their exercise labels and contain selectable paths.')

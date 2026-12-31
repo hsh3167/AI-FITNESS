@@ -34,3 +34,50 @@ main.wrap{padding-top:18px}#hero{align-items:end;min-height:0;display:block;padd
 #hero:after{background:linear-gradient(transparent 37vw,#141719ed 59vw,#141719 66vw)}.copy{padding:10px 6% 25px}.kicker{font-size:11px;letter-spacing:1.5px}.kicker span{width:18px}h1{font-size:36px;margin:12px 0}.copy p{font-size:15px}.wide{display:none}.actions{gap:9px;margin:22px 0 13px;flex-wrap:nowrap}.actions button{padding:0 5px;font-size:14px;flex:1;gap:6px}.actions svg{width:17px}small{font-size:12px}.heading{margin:20px 0 12px}h2{font-size:21px}#cards{grid-template-columns:repeat(2,1fr)}.card>svg{height:67px;width:100px}.card:last-child{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr}.card:last-child svg{grid-row:span 2;margin:0;justify-self:center}.card:last-child strong{align-self:end}footer{margin-top:28px;font-size:12px}.panel:not(.player){padding:16px}.grid{gap:14px;margin-top:15px}video,canvas{height:39vh}.controls{gap:8px}.metrics{gap:6px}.metrics b{font-size:21px}.metrics span{font-size:13px}dialog{padding:20px}#current{font-size:19px}}
 @media print{body{background:white;color:black}header,footer,.player,.save,#new,#toast{display:none!important}.grid{display:block}.panel,.rep button,select{background:white;border:0;color:black}.panel{padding:0}#analysis *{color:black!important}#details{break-inside:avoid}}
 .art svg,.art img{height:100%}
+
+/* Exercise anatomy */
+.mapTools{display:flex;gap:18px;align-items:center}
+.muscleMap{margin:16px 0 22px;--assist:#66d5ff;--primary:#bdf75a;--base:#68727f;--sheet:#111417}
+.muscleMap h3{margin:0;font-size:18px;color:var(--text)}
+.muscleMap button{margin:0}
+.openMap{color:#ced3d8;gap:6px}
+.mapGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(156px,40%);gap:14px;align-items:center;margin:10px 0 0}
+.figures{display:flex;align-items:center;justify-content:center;padding:12px 3px 8px;border-radius:14px;background:radial-gradient(ellipse at 50% 44%,#22272d,transparent 75%),var(--sheet);border:1px solid var(--line)}
+.figures figure{margin:0;width:50%;text-align:center;max-width:180px}
+.figures figcaption{font-size:14px;color:#c9ced6;margin-top:4px}
+.figures svg{display:block;fill:var(--base);width:100%;margin:auto;stroke:var(--sheet);stroke-width:1.8;stroke-linejoin:round}
+.mainMuscle{--tone:var(--primary)}
+.helperMuscle{--tone:var(--assist)}
+.figures [data-region]{fill:var(--tone);cursor:pointer;transition:fill .14s}
+.figures [data-region]:hover,.figures [data-region].selected{fill:var(--tone);filter:drop-shadow(0 0 10px var(--tone))}
+.focused [data-region]:not(.selected){fill:var(--base)}
+.legend{display:grid;gap:12px}
+.muscleList h4{color:var(--tone);margin:0 0 4px;font-size:14px;display:flex;align-items:center;gap:7px}
+.muscleList h4:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--tone)}
+.muscleKey{width:100%;height:auto;min-height:48px;text-align:left;display:block;border:1px solid transparent;padding:5px 8px;line-height:1.35}
+.muscleKey strong{font-size:15px;display:block}
+.muscleKey span{font-size:13px;display:block;color:#b3bcc6;font-weight:400;margin-top:2px}
+.muscleKey[aria-pressed=true]{border-color:var(--tone);background:#101316;color:var(--tone)}
+.readout{margin:13px 0 8px;border-radius:10px;padding:10px 12px;font-size:14px;color:#d5dbe1;background:#24282e}
+.readout strong{color:white}
+.resetMap.flat{height:auto;color:var(--lime);flex-shrink:0}
+p.mapNotice{font-size:13px;color:var(--muted);margin:0}
+dialog:has(.largeMap){width:min(94%,635px);max-height:92dvh}
+.largeMap>.row:first-child{display:none}
+.largeMap .mapGrid{grid-template-columns:minmax(0,1fr) 175px;gap:18px}
+.largeMap .muscleKey{padding-block:10px}
+#mapType{margin-top:18px;width:100%;max-width:none}
+#sidebar,.largeMap{container-type:inline-size}
+@container (max-width:390px){
+ .muscleMap .mapGrid,.largeMap .mapGrid{grid-template-columns:1fr;gap:12px}
+ .figures figure{max-width:136px}
+ .muscleMap .legend,.largeMap .legend{grid-template-columns:1fr 1fr;gap:6px}
+ .muscleMap .muscleKey{padding:6px 3px}
+ .largeMap .muscleKey{padding:6px 3px}
+}
+@media(max-width:720px){.mapTools{gap:9px}.mapTools button{gap:5px;font-size:13px}.mapTools svg{width:17px}.heading h2{font-size:19px}}
+@media(max-width:360px){.mapTools i,.mapTools svg{display:none}}
+@media print{.muscleMap{break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}.mapTools,.openMap,.resetMap{display:none}.muscleMap .figures{background:white}.muscleMap .mainMuscle{--tone:#70ad15}.muscleMap .helperMuscle{--tone:#259de9}.muscleMap [data-region]{fill:var(--tone)!important}.muscleMap .figures svg{stroke:white;fill:#ccc}}
+dialog .muscleMap button.muscleKey{margin:0}
+dialog .muscleMap .legend{gap:18px}
+@media(max-width:480px){dialog .muscleMap .legend{gap:5px}.largeMap .figures figure{max-width:126px}.largeMap .mapNotice{line-height:1.45}}

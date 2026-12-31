@@ -1,3 +1,4 @@
+import {muscleMap,focusMuscle} from './muscles.mjs'
 import {moves,analyze,good} from './engine.mjs'
 const $=s=>document.querySelector(s),v=$('video'),c=$('canvas'),ctx=c.getContext('2d')
 const paths={cloud:'M6 19a5 5 0 0 1-1-10 7 7 0 0 1 14 1 4.5 4.5 0 0 1-.5 9H6Z',upload:'M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6',play:'M6 4l13 8-13 8Z',pause:'M8 5v14m8-14v14',lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 4v3',video:'M3 6h12v12H3zM15 10l6-3v10l-6-3',next:'M9 6l6 6-6 6'}
@@ -14,7 +15,7 @@ function pose(m){
  return '<svg class="pose" viewBox="0 0 120 90" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="6" aria-hidden="true"><path stroke="#44494f" stroke-width="1.2" d="M9 81H111"/><path stroke="#727881" d="'+far+'"/><circle cx="'+x+'" cy="'+y+'" r="8.4" fill="#e3e6e9"/><path stroke="#e3e6e9" d="'+near+'"/><path stroke="#bdf75a" stroke-width="7" d="'+tint+'"/></svg>'
 }
 const dialog=$('dialog')
-function modal(title,html){$('#dtitle').textContent=title;$('#body').innerHTML=html;dialog.showModal()}
+function modal(title,html){$('#dtitle').textContent=title;$('#body').innerHTML=html;dialog.showModal();dialog.scrollTop=0}
 $('#close').onclick=()=>dialog.close()
 let toastTimeout
 function toast(t){$('#toast').hidden=false;$('#toast').textContent=t;clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>$('#toast').hidden=true,4400)}
@@ -22,11 +23,11 @@ const type=$('#type')
 type.add(new Option('종목 선택',''))
 for(const [m,d] of Object.entries(moves)){
  const btn=document.createElement('button');btn.className='card';btn.innerHTML=pose(m)+'<strong>'+d[0]+'</strong><span>'+d[1]+' 촬영</span><i>'+icon('next')+'</i>'
- btn.onclick=()=>{modal(d[0],pose(m)+'<h3>'+d[1]+' 촬영</h3><p>'+d[5]+'</p><h3>주요 운동 부위</h3><p>'+d[3]+'</p><h3>동작 포인트</h3><p>'+d[6]+'</p><button class="lime" id="manual">이 종목으로 영상 선택</button>');$('#manual').onclick=()=>choose(m)}
+ btn.onclick=()=>{modal(d[0],'<h3>'+d[1]+' 촬영</h3><p>'+d[5]+'</p><button class="lime" id="manual">이 종목으로 영상 선택</button>'+muscleMap(m,true)+'<h3>동작 포인트</h3><p>'+d[6]+'</p>');$('#manual').onclick=()=>choose(m)}
  $('#cards').append(btn);type.add(new Option(d[0],m))
 }
 $('#guide').onclick=()=>modal('촬영 가이드','<h3>한 영상에 한 사람, 한 종목</h3><p>가로와 세로 모두 가능합니다. 전신이 잘 보이도록 고정한 상태에서 같은 동작을 2~10회 촬영하세요. 시작과 끝에 잠시 기본 자세를 유지해 주세요.</p><h3>촬영 방향</h3><p>스쿼트, 런지, 루마니안 데드리프트, 푸시업은 측면에서, 숄더프레스는 정면에서 찍으세요.</p><h3>영상 형식</h3><p>최대 3분, MP4(H.264) 권장. 이 브라우저에서 재생 가능한 영상을 사용하세요. 주변 사람과 거울 속 인물이 겹치지 않도록 해 주세요.</p>')
-$('#info').onclick=()=>modal('분석 기준 및 한계','<p>MoveNet으로 초당 약 8번 관절 위치를 추정합니다. 화면에 투영된 두 신체 분절 사이의 각도로 움직임을 비교합니다. 관절을 펼 때 약 180°이며 화면 각도와 가림에 따라 오차가 생깁니다.</p><p>다섯 종목의 움직임 규칙으로 분류합니다. 다른 운동이나 유사 변형을 잘못 분류할 수 있으니 결과에서 종목을 확인하세요. 기구와 중량은 인식하지 않습니다.</p><p>편 자세에서 시작해 굽힌 뒤 다시 편 구간을 셉니다. 한쪽 관절을 기준으로 하며 런지는 더 굽힌 무릎, 숄더프레스는 보이는 양팔의 평균을 사용합니다.</p><p>표시한 부위는 운동별 일반적인 주동근과 보조근입니다. 실제 근활성도나 부상 여부를 판단할 수 없습니다. 비교 기준은 시험용이며 통증이 있으면 동작을 중단하세요.</p><p><a href="https://www.acefitness.org/resources/everyone/exercise-library/" target="_blank" rel="noopener">ACE 운동 가이드</a> · <a href="./LICENSE-TensorFlow.txt">TensorFlow 라이선스</a></p>')
+$('#info').onclick=()=>modal('분석 기준 및 한계','<p>MoveNet으로 초당 약 8번 관절 위치를 추정합니다. 화면에 투영된 두 신체 분절 사이의 각도로 움직임을 비교합니다. 관절을 펼 때 약 180°이며 화면 각도와 가림에 따라 오차가 생깁니다.</p><p>다섯 종목의 움직임 규칙으로 분류합니다. 다른 운동이나 유사 변형을 잘못 분류할 수 있으니 결과에서 종목을 확인하세요. 기구와 중량은 인식하지 않습니다.</p><p>편 자세에서 시작해 굽힌 뒤 다시 편 구간을 셉니다. 한쪽 관절을 기준으로 하며 런지는 더 굽힌 무릎, 숄더프레스는 보이는 양팔의 평균을 사용합니다.</p><p>표시한 부위는 운동별 일반적인 주동근과 보조근입니다. 실제 근활성도나 부상 여부를 판단할 수 없습니다. 비교 기준은 시험용이며 통증이 있으면 동작을 중단하세요.</p><p><a href="https://www.acefitness.org/resources/everyone/exercise-library/" target="_blank" rel="noopener">ACE 운동 가이드</a> · <a href="./LICENSE-TensorFlow.txt">TensorFlow 라이선스</a> · <a href="./LICENSE-Anatomy.txt">근육 지도 라이선스</a></p>')
 let session=0,url,frames=[],result,manual='',demo=false,running=false,localId,model
 const time=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 function clearVideo(){
@@ -145,7 +146,7 @@ function report(m){
  $('#details').innerHTML='';$('#stats').innerHTML=''
  if(r.err){if(!demo&&read().some(x=>x.id===localId))write(read().filter(x=>x.id!==localId));jump(0);return}
  const row={id:localId,date:new Date().toISOString(),m:r.m,reps:a.map(x=>({t:x.t,min:x.min})),coverage:r.coverage}
- $('#stats').innerHTML=stats(row)+'<div class="muscles">주요 운동 부위<b>'+d[3]+'</b><p>보조 · '+d[4]+'</p><p>운동 종류에 따른 예상이며 근활성도 측정값과 다릅니다.</p></div><div class="notes"><h3>자세 체크</h3>'+r.notes.map(n=>'<button data-t="'+n.t+'"><b>'+time(n.t)+'</b>'+n.title+'<p>'+n.msg+'</p></button>').join('')+'</div>'
+ $('#stats').innerHTML=stats(row)+muscleMap(r.m)+'<div class="notes"><h3>자세 체크</h3>'+r.notes.map(n=>'<button data-t="'+n.t+'"><b>'+time(n.t)+'</b>'+n.title+'<p>'+n.msg+'</p></button>').join('')+'</div>'
  $('#details').innerHTML='<div class="panel"><h3>반복별 '+d[2]+' 각도</h3><p>가장 굽힌 순간의 화면상 각도입니다. 반복을 선택하면 해당 장면으로 이동합니다.</p><div class="rep">'+a.map((x,i)=>'<button data-t="'+x.t+'">'+(i+1)+'회<b>'+x.min+'°</b><span>'+time(x.t)+'</span></button>').join('')+'</div><p>'+(demo?'같은 동작을 3번 반복한 예시입니다. 개인 운동 기록에는 저장하지 않습니다.':'원본 영상은 저장하지 않습니다. 촬영 방향이 같은 기록끼리 비교해 주세요.')+'</p><div class="save"><button id="export" class="outline">분석 기록 저장</button><button id="print" class="outline">보고서 인쇄 / PDF</button></div></div>'
  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>jump(+b.dataset.t))
  $('#print').onclick=()=>print()
@@ -170,8 +171,8 @@ function records(){
  const d=moves[r.m],prev=list.slice(i+1).find(x=>x.m===r.m),card=document.createElement('div')
  card.className='panel'
  const delta=prev?avg(r)-avg(prev):0
- card.innerHTML='<div class="row"><h3>'+d[0]+'</h3><span class="muted">'+new Date(r.date).toLocaleString('ko-KR')+'</span></div>'+stats(r)+'<p>'+d[2]+' · '+(prev?'직전 평균 굽힘각 대비 '+(delta>0?'+':'')+delta+'°':'이전 비교 기록 없음')+'</p><div class="save"><button class="outline">파일 저장</button><button class="flat">기기 기록 삭제</button></div>'
- const [out,del]=card.querySelectorAll('button')
+ card.innerHTML='<div class="row"><h3>'+d[0]+'</h3><span class="muted">'+new Date(r.date).toLocaleString('ko-KR')+'</span></div>'+stats(r)+'<p>'+d[2]+' · '+(prev?'직전 평균 굽힘각 대비 '+(delta>0?'+':'')+delta+'°':'이전 비교 기록 없음')+'</p><div class="save"><button class="outline">파일 저장</button><button class="flat">기기 기록 삭제</button><button class="flat openHistoryMap">근육 지도</button></div>'
+ const [out,del,map]=card.querySelectorAll('button');map.onclick=()=>openMuscles(r.m)
  out.onclick=()=>output(r)
  del.onclick=()=>{if(confirm('이 브라우저에서만 해당 기록을 지울까요?')){write(read().filter(x=>x.id!==r.id));records()}}
  $('#log').append(card)
@@ -209,3 +210,20 @@ $('#storage').onclick=()=>{
  $('#connect').onclick=async()=>{try{if(folder)folder=null;else folder=await showDirectoryPicker({mode:'readwrite'});dialog.close();toast(folder?'이 탭에서 폴더 자동 저장을 시작합니다.':'폴더 연결을 해제했어요.')}catch(e){if(e.name!=='AbortError')$('#fname').textContent='폴더에 접근할 수 없어요. 개별 파일 저장을 이용하세요.'}}
  }
 }
+
+function openMuscles(m){
+ modal('근육 지도','<select id="mapType" aria-label="근육 지도 운동 종목"></select><div id="mapView"></div>')
+ const select=$('#mapType')
+ for(const [id,d] of Object.entries(moves))select.add(new Option(id==='hinge'?'루마니안 데드리프트':d[0],id))
+ select.value=m
+ select.onchange=()=>{$('#mapView').innerHTML=muscleMap(select.value,true)}
+ select.onchange()
+}
+$('#anatomy').onclick=()=>openMuscles('squat')
+document.addEventListener('click',e=>{
+ const map=e.target.closest('.muscleMap')
+ if(!map)return
+ if(e.target.closest('.openMap')){openMuscles(map.dataset.move);return}
+ const choice=e.target.closest('[data-muscle],[data-region],.resetMap')
+ if(choice)focusMuscle(map,choice.dataset.muscle||choice.dataset.region)
+})
