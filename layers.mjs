@@ -96,12 +96,24 @@ export function render(c,frames,r,data,j,opts){
  skel(p,lime)
  if(r&&mode==='compare'){
  if(['push','side','plank','inclinePush','declinePush','diamond','handPush','trxPress','renegade','tapPlank'].includes(r.m)&&good(p[11+side])&&good(p[27+side]))line(p[11+side],p[27+side],gold,2,true)
- const warn=r.notes.some(n=>n.flag&&Math.abs(n.t-frames[j].t)<.28)
+ const warn=r.checks?.some(x=>!x.limited&&!x.neutral&&Math.abs(x.t-frames[j].t)<r.step*.55)
  const angles=[['shoulder',11],['elbow',13],['hip',23],['knee',25]]
  for(const [name,id] of angles){
  const a=p[id+side],value=r.a[j][name]
- if(good(a)&&Number.isFinite(value))tag(a,labels[name]+' '+Math.round(value)+'°',warn?coral:white,id===13||id===25?-1:1)
+ if(!opts.review&&good(a)&&Number.isFinite(value))tag(a,labels[name]+' '+Math.round(value)+'°',warn?coral:white,id===13||id===25?-1:1)
  }
+ }
+ }
+ if(mode==='compare'&&opts.review){
+ const item=opts.review,col=item.neutral||item.reference?blue:coral
+ const names={11:'어깨',13:'팔꿈치',15:'손목',23:'골반',25:'무릎',27:'발목'}
+ const key={11:'shoulder',13:'elbow',23:'hip',25:'knee'}[item.joint]
+ for(const i of item.both?[0,1]:[side]){
+ const q=p[item.joint+i]
+ if(!good(q))continue
+ ctx.beginPath();ctx.arc(q.x,q.y,u*11,0,7);ctx.strokeStyle=col;ctx.lineWidth=2.6*u;ctx.stroke()
+ const value=(i===side?r.a:r.other)[j][item.line?'line':key]
+ tag(q,(item.line?'몸통 정렬':names[item.joint])+(Number.isFinite(value)&&item.joint!==11?' '+Math.round(value)+'°':''),col,i===side?1:-1)
  }
  }
  if(mode==='motion'&&opts.points?.length){

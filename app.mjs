@@ -1,10 +1,11 @@
+import {coaching} from './coaching-ui.mjs?v=43'
 import {setupEquipment} from './equipment.mjs?v=421'
 import {setupViewer} from './viewer.mjs?v=42'
 import {kit,matches,featured} from './catalog.mjs?v=401'
 import {countLabel} from './stations.mjs?v=401'
 import {spec,categories,labels,autoIds} from './program.mjs?v=401'
-import {createStudio} from './studio.mjs?v=42'
-import {render} from './layers.mjs?v=42'
+import {createStudio} from './studio.mjs?v=43'
+import {render} from './layers.mjs?v=43'
 import {muscleMap,focusMuscle} from './muscles.mjs?v=401'
 import {moves,analyze,good} from './engine.mjs?v=401'
 const $=s=>document.querySelector(s),v=$('video'),c=$('canvas'),ctx=c.getContext('2d')
@@ -73,11 +74,12 @@ query.oninput=equipment.onchange=()=>menu(allTab)
 menu()
 $('#mobileQR').onclick=()=>modal('휴대폰에서 열기','<img class="mobileLink" src="mobile.png" alt="Formfit 모바일 주소 QR 코드"><p>휴대폰 카메라로 QR 코드를 스캔하고 링크를 여세요. 영상 선택에서 갤러리의 운동 영상을 고르거나 바로 촬영을 누르세요.</p><p>영상과 기록은 기기 간에 자동으로 이동하지 않습니다.</p>')
 $('#guide').onclick=()=>modal('촬영 가이드','<h3>한 사람 · 한 종목</h3><p>휴대폰에서는 영상 선택으로 갤러리를 열거나 바로 촬영을 누르세요. 브라우저에 따라 파일 선택 화면이 열릴 수 있습니다. 카메라를 고정하고 전신과 기구를 담아 주세요. 운동 선택에서 종목을 누르면 권장 방향이 보입니다. 정지 동작은 실제 버티는 구간만, 반복 동작은 처음 자세로 돌아오기까지 찍으세요.</p><h3>분석 속도</h3><p>초당 8·15·30번 영상에서 표본을 뽑습니다. 원본보다 높은 설정은 새 정보를 만들 수 없고 처리 시간이 길어집니다. 최대 3분, MP4(H.264) 권장입니다.</p><h3>중량 분석</h3><p>측면 또는 정면에서 운동 방향과 나란한 기준 길이를 준비하세요. 운동역학에서 영상 위 양 끝점을 지정하고 실제 길이와 중량을 입력합니다.</p>')
-$('#info').onclick=()=>modal('분석 기준 및 한계','<p>2D 분석은 MoveNet 단일 인물 모델로 추정한 2D 관절과 운동 규칙을 사용합니다. 150종 중 '+autoIds.size+'가지가 자동 판별 후보이며 변형 동작은 직접 선택하세요. 기구 추적은 MobileNet V2로 영상 속 기구를 추정하고 손 주변의 윤곽을 찾습니다. 배경의 운동기구와 혼동할 수 있습니다. 기구 종류는 운동 종목 판정에 사용하지 않습니다. F45 추천은 수업에 활용할 수 있는 자체 선정 목록입니다. F45와 제휴한 서비스가 아닙니다. 여러 사람, 거울, 가림, 카메라 이동은 큰 오차를 만듭니다.</p><p>3D 분석 시작을 누르면 BlazePose GHUM Lite가 이 기기에서 골반 기준의 3차원 관절 위치를 추정합니다. 단일 카메라로 추정한 깊이는 실제 거리와 다를 수 있습니다. 3D 표에서 좌우는 모델이 추정한 신체 방향입니다. 반전 영상에서는 바뀔 수 있습니다.</p><p>팔꿈치와 무릎은 펴면 약 180°입니다. 몸통과 위팔 사이 각도를 어깨 각도로 표시합니다. 비교 점선은 자신의 첫 반복입니다. 버티기와 일부 이동 운동은 추적 가능 시간, 좌우 교대 동작은 선택한 쪽의 주기입니다. 백분율 변위는 화면상 몸통 길이 기준입니다.</p><p>근육은 운동별 대표 위치를 겹쳐 그립니다. 교정은 확인할 구간을 제시하는 시험용 규칙입니다. 통증이 있으면 동작을 멈추세요.</p><p><a href="https://www.kinovea.org/tools/references/2009%20-%20Winter%20-%20Table%204.1%20-%20Anthropometric%20data.pdf" target="_blank" rel="noopener">Winter 분절 자료</a> · <a href="https://www.acefitness.org/resources/everyone/exercise-library/" target="_blank" rel="noopener">ACE 운동 가이드</a> · <a href="./LICENSE-TensorFlow.txt">TensorFlow</a> · <a href="./LICENSE-Anatomy.txt">근육 지도</a></p>')
+$('#info').onclick=()=>modal('분석 기준 및 한계','<p>2D 분석은 MoveNet 단일 인물 모델로 추정한 2D 관절과 운동 규칙을 사용합니다. 150종 중 '+autoIds.size+'가지가 자동 판별 후보이며 변형 동작은 직접 선택하세요. 기구 추적은 MobileNet V2로 영상 속 기구를 추정하고 손 주변의 윤곽을 찾습니다. 배경의 운동기구와 혼동할 수 있습니다. 기구 종류는 운동 종목 판정에 사용하지 않습니다. F45 추천은 수업에 활용할 수 있는 자체 선정 목록입니다. F45와 제휴한 서비스가 아닙니다. 여러 사람, 거울, 가림, 카메라 이동은 큰 오차를 만듭니다.</p><p>3D 분석 시작을 누르면 BlazePose GHUM Lite가 이 기기에서 골반 기준의 3차원 관절 위치를 추정합니다. 단일 카메라로 추정한 깊이는 실제 거리와 다를 수 있습니다. 3D 표에서 좌우는 모델이 추정한 신체 방향입니다. 반전 영상에서는 바뀔 수 있습니다.</p><p>팔꿈치와 무릎은 펴면 약 180°입니다. 몸통과 위팔 사이 각도를 어깨 각도로 표시합니다. 비교 점선은 자신의 첫 반복입니다. 버티기와 일부 이동 운동은 추적 가능 시간, 좌우 교대 동작은 선택한 쪽의 주기입니다. 백분율 변위는 화면상 몸통 길이 기준입니다.</p><p>근육은 운동별 대표 위치를 겹쳐 그립니다. 자세 피드백은 2D 관절의 위치와 각도 변화를 기준으로 재확인이 필요한 장면을 찾습니다. 반복 간 차이는 본인 영상 내 비교이며 정상 범위나 부상 위험을 판정하지 않습니다. 종목별 검사 항목은 다릅니다. 통증이 있으면 동작을 멈추세요.</p><p><a href="https://www.kinovea.org/tools/references/2009%20-%20Winter%20-%20Table%204.1%20-%20Anthropometric%20data.pdf" target="_blank" rel="noopener">Winter 분절 자료</a> · <a href="https://www.acefitness.org/resources/everyone/exercise-library/" target="_blank" rel="noopener">ACE 운동 가이드</a> · <a href="./LICENSE-TensorFlow.txt">TensorFlow</a> · <a href="./LICENSE-Anatomy.txt">근육 지도</a></p>')
 let tracker,viewer,studio,rate=8,chosen='',frameIndex=0
 let session=0,url,frames=[],result,manual='',demo=false,running=false,localId,model
 const time=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 function clearVideo(){
+ $('#coach').hidden=true;$('#coach').replaceChildren();$('#reviewLabel').hidden=true
  session++;tracker?.dispose();tracker=null;viewer?.dispose();viewer=null;running=false;studio=null;c.onclick=null;c.style.pointerEvents='none';$('#studio').hidden=true;$('#studio').innerHTML='';$('#timing').hidden=true;v.pause();v.removeAttribute('src');v.load()
  if(url)URL.revokeObjectURL(url)
  url=null;result=null;frames=[];ctx.clearRect(0,0,c.width,c.height)
@@ -212,15 +214,23 @@ function report(m){
  $('#details').innerHTML='';$('#stats').innerHTML=''
  $('#timing').hidden=!!r.err
  frameIndex=-1;studio=createStudio(frames,r,jump,v,c)
+ const cards=coaching($('#coach'),r,frames,focus=>{
+  studio.review(focus);jump(focus.t)
+  $('#screen').scrollIntoView({block:'center'})
+ })
+ r.checks=cards
+ const extra=r.notes.filter(n=>!n.flag&&['평균 리듬','빠른 동작 촬영','양손 타이밍'].includes(n.title))
  if(r.err){if(d)$('#stats').innerHTML=muscleMap(r.m);if(!demo&&read().some(x=>x.id===localId))write(read().filter(x=>x.id!==localId));jump(0);return}
  const row={id:localId,date:new Date().toISOString(),m:r.m,reps:a.map(x=>({t:x.t,min:x.min})),coverage:r.coverage,seconds:Math.min(r.seconds,v.duration),side:r.side,peak:r.peak}
- $('#stats').innerHTML=stats(row)+'<p class="measureTip">'+(r.hold?'추적 가능한 시간입니다. 휴식이 포함될 수 있어요.':d[2]+' 기준'+(sp.unit==='%'?' · 화면 속 몸통 길이 대비 %':'')+' · '+sp.view+' 촬영 권장')+'</p>'+muscleMap(r.m)+'<div class="notes"><h3>자세 체크</h3>'+r.notes.map(n=>'<button data-t="'+n.t+'"><b>'+time(n.t)+'</b>'+n.title+'<p>'+n.msg+'</p></button>').join('')+'</div>'
- $('#details').innerHTML='<div class="panel">'+(r.hold?'':'<h3>반복별 '+d[2]+'</h3><p>'+(r.peak?'최댓값':'최솟값')+'을 누르면 해당 순간으로 이동합니다. '+sp.tip+'</p><div class="rep">'+a.map((x,i)=>'<button data-t="'+x.t+'">'+(i+1)+'회<b>'+x.min+sp.unit+'</b><span>'+time(x.t)+'</span></button>').join('')+'</div>')+'<p>'+(demo?'같은 동작을 3번 반복한 예시입니다. 기록에 저장되지 않습니다.':'원본 영상은 저장하지 않습니다. 촬영 방향이 같은 기록끼리 비교하세요.')+'</p><div class="save"><button id="export" class="outline">분석 기록 저장</button><button id="print" class="outline">보고서 인쇄 / PDF</button></div></div>'
+ $('#stats').innerHTML=stats(row)+'<p class="measureTip">'+(r.hold?'추적 가능한 시간입니다. 휴식이 포함될 수 있어요.':d[2]+' 기준'+(sp.unit==='%'?' · 화면 속 몸통 길이 대비 %':'')+' · '+sp.view+' 촬영 권장')+'</p>'+muscleMap(r.m)+(extra.length?'<div class="notes"><h3>추가 정보</h3>'+extra.map(n=>'<button data-t="'+n.t+'"><b>'+time(n.t)+'</b>'+n.title+'<p>'+n.msg+'</p></button>').join('')+'</div>':'')
+ $('#details').innerHTML='<div class="panel">'+(r.hold?'':'<h3>반복별 '+d[2]+'</h3><p>'+(r.peak?'최댓값':'최솟값')+'을 누르면 해당 순간으로 이동합니다. '+sp.tip+'</p><div class="rep">'+a.map((x,i)=>'<button data-t="'+x.t+'">'+(i+1)+'회<b>'+x.min+sp.unit+'</b><span>'+time(x.t)+'</span></button>').join('')+'</div>')+'<p>'+(demo?'예시 영상은 기록에 저장되지 않습니다.':'원본 영상은 저장하지 않습니다. 촬영 방향이 같은 기록끼리 비교하세요.')+'</p><div class="save"><button id="export" class="outline">분석 기록 저장</button><button id="print" class="outline">보고서 인쇄 / PDF</button></div></div>'
  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{studio.setMode('compare');jump(+b.dataset.t)})
  $('#print').onclick=()=>print()
  $('#export').onclick=()=>output({...row,demo})
  if(!demo){save(row);autoSave(row)}
- jump(r.first)
+ const top=cards[0]
+ if(!top.limited&&!top.neutral){studio.review(top);jump(top.t)}
+ else jump(r.first)
 }
 const key='formfitHistoryV1'
 function valid(r){

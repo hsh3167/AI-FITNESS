@@ -195,3 +195,42 @@ assert.ok(tracked[1].torques.every(x=>x===null))
 console.log('Equipment type, pixel alignment, occlusion, interpolation and torque exclusions passed.')
 const weakGrip=votes(.02,.62).map(([a],i)=>[a,{bb:.01,db:i===0?.52:.18}])
 assert.equal(classify(weakGrip),null)
+
+import {review} from './coach.mjs?v=43'
+for(const hz of [8,15,30]){
+ const checkPlank=(offset,reverse=false)=>{
+  const fs=Array.from({length:2*hz},(_,j)=>({t:j/hz,p:p.map((v,i)=>({...v,x:reverse?340-v.x:v.x,y:v.y+([23,24].includes(i)?offset(j):0)}))}))
+  return review(analyze(fs,'plank'),fs)[0]
+ }
+ assert.ok(checkPlank(()=>0).neutral)
+ assert.ok(checkPlank(i=>i===3?45:0).neutral)
+ for(const mirror of [true,false]){
+  const low=checkPlank(j=>j>hz?41:0,mirror)
+  assert.match(low.title,/아래/);assert.match(low.how,/들어/);assert.ok(low.t>1)
+  const high=checkPlank(()=>-41,mirror)
+  assert.match(high.title,/위로/);assert.match(high.how,/낮추/)
+ }
+ const a=Array.from({length:2*hz+1},(_,i)=>{
+  const t=i/hz
+  return {t,tilt:t>1.05&&t<1.6?45:25,width:.25,knee:80+Math.abs(1-t)*85,hip:70+t*50,shoulder:10+t*40,elbow:150}
+ })
+ const r={m:'squat',a,reps:[{start:0,t:1,end:2,min:80,rom:85,tilt:25}],first:1,step:1/hz,key:'knee',notes:[],coverage:100}
+ const finding=review(r,[])[0]
+ assert.match(finding.title,/상체/);assert.equal(finding.reference,1);assert.ok(finding.t>1&&finding.t<1.6)
+ assert.match(finding.how,/어깨와 골반/)
+ assert.match(review({...r,m:'curl',key:'elbow'},[])[0].title,/위팔/)
+ const liftR={...r,m:'deadlift',key:'hip',reps:[{start:0,t:2,end:2,min:170,rom:100,tilt:25}],
+  a:a.map(f=>({...f,knee:100+Math.min(75,200*f.t),tilt:60-30*f.t}))}
+ assert.match(review(liftR,[])[0].title,/무릎이 고관절/)
+ const later=review({...r,m:'step',reps:[r.reps[0],r.reps[0],{...r.reps[0],rom:45}]},[])[0]
+ assert.match(later.title,/후반/);assert.match(later.why,/47%/)
+}
+for(const [id,d] of Object.entries(spec)){
+ const failed=analyze(holds,id)
+ if(failed.err)assert.ok(review(failed,holds)[0].limited)
+ const a=holds.map(f=>({...feature(f.p,0),t:f.t}))
+ const reps=d.hold?[]:[{start:0,t:1,end:2,min:55,rom:50,tilt:90}]
+ const cards=review({...hold,m:id,key:d.key,hold:d.hold,a,reps,notes:[],first:1},holds)
+ assert.ok(cards.length&&cards.every(c=>c.title&&c.why&&c.how&&!/undefined|NaN/.test(c.why+c.how)),id)
+}
+console.log('Coaching evidence, corrective cues, mirrored hips, transient noise and inconclusive views passed.')

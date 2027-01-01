@@ -1,6 +1,6 @@
 import {rateUnit} from './stations.mjs?v=401'
 import {spec,labels} from './program.mjs?v=401'
-import {render} from './layers.mjs?v=42'
+import {render} from './layers.mjs?v=43'
 import {segments,series,scaleOf,phases} from './physics.mjs?v=42'
 import {dist} from './engine.mjs?v=401'
 const $=s=>document.querySelector(s),finite=Number.isFinite,fmt=(x,n=1)=>finite(x)?x.toFixed(n):'—'
@@ -23,7 +23,7 @@ function compare(r){
 }
 const options=joints.map((k,i)=>'<option value="'+k+'">'+name(i)+'</option>').join('')
 export function createStudio(frames,r,jump,v,c){
- let j=0,mode='muscle',focus='',points=[],marks=[],action='',data=[],scale=null,kg=null
+ let review=null,j=0,mode='muscle',focus='',points=[],marks=[],action='',data=[],scale=null,kg=null
  const root=$('#studio')
  const supported=r.m&&!r.err
  if(!supported)mode='bones'
@@ -48,7 +48,9 @@ export function createStudio(frames,r,jump,v,c){
  }
  const opt=()=>({scale,kg,marks,mode:$('#gear').value,joint:$('#joint').value})
  const index=()=>joints.indexOf($('#joint').value)
- const setMode=k=>{
+ const setMode=(k,target=null)=>{
+ review=target
+ $('#reviewLabel').hidden=true
  mode=k;action=''
  root.querySelectorAll('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.mode===mode))
  $('#mech').hidden=mode!=='motion'
@@ -84,7 +86,11 @@ export function createStudio(frames,r,jump,v,c){
  const d=data[j]
  if(!d)return
  const f=r.a[j]
- render(c,frames,r,data,j,{mode,focus,points,gear:$('#gear').value,pivot:ids[index()],action})
+  const active=review&&Math.abs(review.t-frames[j].t)<r.step*.55?review:null
+ const caption=$('#reviewLabel')
+ caption.hidden=!active
+ if(active)caption.innerHTML='<b>'+(active.reference?'기준 장면':'확인 장면')+' · '+showTime(active.t)+'</b>　'+active.title+'<br>'+active.how
+ render(c,frames,r,data,j,{mode,review:active,focus,points,gear:$('#gear').value,pivot:ids[index()],action})
  $('#angles').innerHTML=joints.map((k,i)=>'<div>'+name(i)+'<b>'+fmt(f[k],0)+'°</b></div>').join('')
  $('#sampleTime').textContent=showTime(d.t)
  $('#cursor').setAttribute('transform','translate('+(480*j/(data.length-1))+',0)')
@@ -145,5 +151,5 @@ export function createStudio(frames,r,jump,v,c){
  }
  massTable();calculate();setMode(mode)
  if(frames.some(f=>f.equipment))applyTrack()
- return {update,setMode,applyTrack,highlight(id){focus=id||'';setMode('muscle')}}
+ return {update,setMode,applyTrack,review(target){setMode('compare',target)},highlight(id){focus=id||'';setMode('muscle')}}
 }
