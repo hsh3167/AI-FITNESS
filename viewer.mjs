@@ -1,5 +1,5 @@
 import {angles3,csv3,filter3,infer3,joints3,region} from './space.mjs'
-import {drawRig} from './rig.mjs'
+import {drawRig} from './rig.mjs?v=412'
 
 const rad=Math.PI/180, hz=8
 let modelLoading
@@ -55,13 +55,15 @@ async function calculate(source,frames,rate,w,h,signal,onProgress){
 }
 const template=`
  <div class="spaceHead"><div><h3>3D 자세 분석 <span>BETA</span></h3>
- <p class="intro">영상을 돌려 보듯 좌우 관절을 입체로 비교하세요.</p></div>
+ <p class="intro">골격을 회전하며 좌우 관절 각도를 비교하세요.</p></div>
  <button class="outline" id="start3">3D 분석 시작</button></div>
  <div id="spaceProgress" hidden><progress aria-label="3D 분석 진행률" max="1" value="0"></progress><button class="flat" id="cancel3">취소</button></div>
  <p id="spaceStatus" role="status">이 기기에서 처리 · 첫 실행 시 모델 약 2.9 MB</p>
  <div id="viewer3" hidden>
+ <div class="layout3"><button aria-pressed="true">3D만 보기</button><button aria-pressed="false">원본과 나란히</button></div>
  <div class="stage3">
- <canvas aria-label="회전 가능한 3D 골격. 방향키 또는 드래그로 시점 변경" tabindex="0"></canvas>
+ <canvas class="source3" aria-label="동기화된 원본 영상" hidden></canvas>
+ <canvas class="rig3" aria-label="회전 가능한 3D 골격. 방향키 또는 드래그로 시점 변경" tabindex="0"></canvas>
  <div class="sides3"><b>● 왼쪽</b><b>● 오른쪽</b></div>
  <span class="camera3"></span><span class="drag3">드래그로 회전</span>
  <div class="scale3"><button aria-label="골격 확대">+</button><button aria-label="골격 축소">−</button></div>
@@ -71,16 +73,28 @@ const template=`
  <div class="steps3"><button>이전 프레임</button><button>다음 프레임</button><button class="export3">3D CSV 저장</button></div>
  <div class="table3"><div><span>관절 각도</span><span>왼쪽</span><span>오른쪽</span><span>절대 차이</span></div>`+
  joints3.map(([name])=>'<button aria-pressed="false"><span>'+name+'</span><span></span><span></span><span></span></button>').join('')+`</div>
- <p class="help3">관절을 누르면 고리로 표시합니다. 회색 점선과 — 기호는 추정이 불확실한 부위입니다.</p>
+ <p class="help3">관절을 누르면 고리로 표시합니다. 좌우 차이는 표시된 각도 기준입니다. 회색 점선과 — 기호는 추정이 불확실한 부위입니다.</p>
  <p class="help3">골반 중심 기준의 상대 좌표입니다. 단일 영상에서 깊이를 추정하므로 가림이나 카메라 각도에 따라 오차가 생깁니다. 기존 자세 피드백과 반복 횟수는 2D 기준입니다.</p>
  </div>`
 export function setupViewer(root,video,frames,rate,c,jump){
  root.innerHTML=template;root.hidden=false
  const $=s=>root.querySelector(s),all=s=>Array.from(root.querySelectorAll(s))
  const start=$('#start3'),progress=$('#spaceProgress'),message=$('#spaceStatus'),body=$('#viewer3')
- const canvas=$('canvas'),seek=$('.time3 input'),play=$('.time3 button'),stamp=$('output')
+ const canvas=$('.rig3'),seek=$('.time3 input'),play=$('.time3 button'),stamp=$('output')
  let job=null,series=null,selected=3,index=-1,drag=null,dead=false
  let yaw=-30,pitch=10,zoom=1
+ const preview=$('.source3'),g=preview.getContext('2d')
+ preview.width=c.width;preview.height=c.height
+ const paintSource=()=>{
+  if(dead||preview.hidden||body.hidden||video.readyState<2||video.seeking)return
+  g.drawImage(video,0,0,preview.width,preview.height)
+ }
+ all('.layout3 button').forEach((button,i)=>button.onclick=()=>{
+  preview.hidden=i===0
+  $('.stage3').classList.toggle('split3',i===1)
+  all('.layout3 button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+  paintSource();redraw()
+ })
  const count=()=>series.filter(Boolean).length
  const redraw=()=>{
   if(dead||!series||body.hidden||index<0)return
@@ -99,12 +113,13 @@ export function setupViewer(root,video,frames,rate,c,jump){
    b.setAttribute('aria-pressed',String(j===selected))
    const [l,r]=values[j]
    b.children[1].textContent=format(l);b.children[2].textContent=format(r)
-   b.children[3].textContent=l===null||r===null?'—':format(Math.abs(l-r))
+   b.children[3].textContent=l===null||r===null?'—':format(Math.abs(Math.round(l)-Math.round(r)))
   })
   redraw()
  }
  const sync=()=>{
   if(!series||dead||body.hidden)return
+  paintSource()
   play.textContent=video.paused?'재생':'정지'
   const i=Math.max(0,Math.min(series.length-1,Math.round(video.currentTime*hz)))
   if(i===index)return

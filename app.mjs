@@ -1,4 +1,4 @@
-import {setupViewer} from './viewer.mjs?v=41'
+import {setupViewer} from './viewer.mjs?v=412'
 import {kit,matches,featured} from './catalog.mjs?v=401'
 import {countLabel} from './stations.mjs?v=401'
 import {spec,categories,labels,autoIds} from './program.mjs?v=401'

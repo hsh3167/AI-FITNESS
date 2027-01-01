@@ -13,7 +13,8 @@ export function drawRig(canvas,pts,yaw,pitch,zoom,selected){
  const rotated=pts.map(q=>({...project3(q,yaw,pitch),v:q.v}))
  const main=rotated.filter(usable)
  const radius=Math.max(.72,...main.map(p=>Math.hypot(p.x,p.y)))
- const scale=Math.min(w,h)*.44*zoom/Math.max(.93,radius)
+ const mx=Math.max(.57,...main.map(p=>Math.abs(p.x))),my=Math.max(.57,...main.map(p=>Math.abs(p.y)))
+ const scale=Math.min(Math.min(w,h)*.465/Math.max(.84,radius), w*.44/mx, h*.44/my)*zoom
  const screen=p=>({x:w/2+p.x*scale,y:h/2+p.y*scale,z:p.z,v:p.v})
  const proj=q=>screen(project3(q,yaw,pitch))
  const drawLine=(a,b,color,thickness)=>{
@@ -22,7 +23,7 @@ export function drawRig(canvas,pts,yaw,pitch,zoom,selected){
  }
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round'
  // A hip-centred reference plane, not a measured ground surface.
- for(let i=-8;i<=8;i++){
+ if(Math.abs(Math.sin(pitch))>.05)for(let i=-8;i<=8;i++){
   const n=i*.15,col=i===0?'#5b7d924f':'#6797b322'
   drawLine(proj({x:n,y:0,z:-1.2}),proj({x:n,y:0,z:1.2}),col,Math.max(1,w/740))
   drawLine(proj({x:-1.2,y:0,z:n}),proj({x:1.2,y:0,z:n}),col,Math.max(1,w/740))
@@ -30,7 +31,7 @@ export function drawRig(canvas,pts,yaw,pitch,zoom,selected){
  const p=rotated.map(screen)
  const queue=[]
  function sphere(q,color,r,ring=false){
-  queue.push([q.z-.015,()=>{
+  queue.push([q.z-(ring ? .24 : .135),()=>{
    const size=r*scale
    if(ring){ctx.beginPath();ctx.arc(q.x,q.y,size*1.75,0,Math.PI*2)
     ctx.strokeStyle=color;ctx.lineWidth=scale*.009;ctx.stroke()}
@@ -63,15 +64,20 @@ export function drawRig(canvas,pts,yaw,pitch,zoom,selected){
  }
  bone(neck,hip,ice,.025);bone(p[11],p[12],ice,.021);bone(p[23],p[24],ice,.024)
  if(usable(head)){
-  bone(neck,head,ice,.022);sphere(head,'#abbfce',.088)
-  if(usable(p[0])){bone(head,p[0],ice,.011);sphere(p[0],ice,.017)}
+  bone(neck,head,ice,.022);sphere(head,'#abbfce',.094)
+  if(usable(p[0])&&p[0].z<head.z+.04){
+   // A short marker on the face shows direction. Raw nose coordinates stay in the CSV.
+   const dx=p[0].x-head.x,dy=p[0].y-head.y
+   const factor=Math.min(.8,scale*.084/Math.max(1,Math.hypot(dx,dy)))
+   sphere({x:head.x+dx*factor,y:head.y+dy*factor,z:head.z-.055},'#e7efff',.02)
+  }
  }
  for(let i=0;i<2;i++){
   const col=i===0?lime:blue
   for(const [a,b,r] of [[11,23,.011],[11,13,.031],[13,15,.024],[15,19,.016],[15,17,.012],[17,19,.009],[23,25,.043],[25,27,.031],[27,29,.014],[29,31,.018],[27,31,.012]])bone(p[a+i],p[b+i],col,r)
   for(const j of [11,13,15,23,25,27]){
    const point=p[j+i]
-   if(usable(point))sphere(point,col,j===23||j===25?.048:.037,joints3[selected][2]===j)
+   if(usable(point))sphere(point,col,(j===23||j===25) ? .05 : .039,joints3[selected][2]===j)
   }
  }
  queue.sort(([a],[b])=>b-a).forEach(([,fn])=>fn())

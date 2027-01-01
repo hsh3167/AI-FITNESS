@@ -38,3 +38,16 @@
 @media(max-width:950px){.grid #space{order:1;margin:0}.grid #studio{order:1}}
 @media(max-width:720px){#space{padding:11px}}
 @media print{#space{display:none}}
+.layout3{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:9px}
+#viewer3 .layout3 button[aria-pressed=true]{border-color:#87ac54;color:#c0fa53;background:#222e1f}
+.split3{display:grid;grid-template-columns:44% 56%;background:#080d13}
+#space .source3{object-fit:contain;background:#050609;pointer-events:none;cursor:default}
+.split3 .sides3{background:#0a0d16a6;padding:1px 6px;border-radius:6px}
+.split3 .drag3{display:none}
+@container(max-width:430px){
+ #space .split3 canvas{height:clamp(215px,69cqw,285px)}
+ .split3 .camera3{right:6px;top:7px}
+ .split3 .sides3{left:5px;gap:7px;top:6px;font-size:11px}
+ .split3 .scale3{right:6px;bottom:6px}
+ #space .split3 .scale3 button{width:29px;height:29px}
+}
