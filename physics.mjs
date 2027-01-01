@@ -1,4 +1,4 @@
-import {good,dist,Q} from './engine.mjs?v=40'
+import {good,dist,Q} from './engine.mjs?v=401'
 export const segments=[
  ['몸통·머리·목',.578,23,11,.66],
  ['위팔',.028,11,13,.436],

@@ -1,5 +1,5 @@
-import {minRange,stationNotes,intervalReview} from './stations.mjs?v=40'
-import {spec,moves,labels} from './program.mjs?v=40'
+import {minRange,stationNotes,intervalReview} from './stations.mjs?v=401'
+import {spec,moves,labels} from './program.mjs?v=401'
 export {moves}
 const rad=180/Math.PI,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 export function angle(a,b,c){

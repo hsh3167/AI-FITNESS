@@ -1,10 +1,10 @@
-import {kit,matches,featured} from './catalog.mjs?v=40'
-import {countLabel} from './stations.mjs?v=40'
-import {spec,categories,labels,autoIds} from './program.mjs?v=40'
-import {createStudio} from './studio.mjs?v=40'
-import {render} from './layers.mjs?v=40'
-import {muscleMap,focusMuscle} from './muscles.mjs?v=40'
-import {moves,analyze,good} from './engine.mjs?v=40'
+import {kit,matches,featured} from './catalog.mjs?v=401'
+import {countLabel} from './stations.mjs?v=401'
+import {spec,categories,labels,autoIds} from './program.mjs?v=401'
+import {createStudio} from './studio.mjs?v=401'
+import {render} from './layers.mjs?v=401'
+import {muscleMap,focusMuscle} from './muscles.mjs?v=401'
+import {moves,analyze,good} from './engine.mjs?v=401'
 const $=s=>document.querySelector(s),v=$('video'),c=$('canvas'),ctx=c.getContext('2d')
 const paths={cloud:'M6 19a5 5 0 0 1-1-10 7 7 0 0 1 14 1 4.5 4.5 0 0 1-.5 9H6Z',upload:'M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6',play:'M6 4l13 8-13 8Z',pause:'M8 5v14m8-14v14',lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 4v3',video:'M3 6h12v12H3zM15 10l6-3v10l-6-3',next:'M9 6l6 6-6 6'}
 const icon=k=>'<svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="'+paths[k]+'"/></svg>'
@@ -69,6 +69,7 @@ function menu(i=activeTab){
 tabs.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{query.value='';equipment.value='';menu(i)};filters.append(b)})
 query.oninput=equipment.onchange=()=>menu(allTab)
 menu()
+$('#mobileQR').onclick=()=>modal('휴대폰에서 열기','<img class="mobileLink" src="mobile.png" alt="Formfit 모바일 주소 QR 코드"><p>휴대폰 카메라로 QR 코드를 스캔하고 링크를 여세요. 영상 선택에서 갤러리의 운동 영상을 고르거나 바로 촬영을 누르세요.</p><p>영상과 기록은 기기 간에 자동으로 이동하지 않습니다.</p>')
 $('#guide').onclick=()=>modal('촬영 가이드','<h3>한 사람 · 한 종목</h3><p>휴대폰에서는 영상 선택으로 갤러리를 열거나 바로 촬영을 누르세요. 브라우저에 따라 파일 선택 화면이 열릴 수 있습니다. 카메라를 고정하고 전신과 기구를 담아 주세요. 운동 선택에서 종목을 누르면 권장 방향이 보입니다. 정지 동작은 실제 버티는 구간만, 반복 동작은 처음 자세로 돌아오기까지 찍으세요.</p><h3>분석 속도</h3><p>초당 8·15·30번 영상에서 표본을 뽑습니다. 원본보다 높은 설정은 새 정보를 만들 수 없고 처리 시간이 길어집니다. 최대 3분, MP4(H.264) 권장입니다.</p><h3>중량 분석</h3><p>측면 또는 정면에서 운동 방향과 나란한 기준 길이를 준비하세요. 운동역학에서 영상 위 양 끝점을 지정하고 실제 길이와 중량을 입력합니다.</p>')
 $('#info').onclick=()=>modal('분석 기준 및 한계','<p>MoveNet 단일 인물 모델로 추정한 2D 관절과 운동 규칙을 사용합니다. 150종 중 '+autoIds.size+'가지가 자동 판별 후보이며 기구와 변형 동작은 직접 선택하세요. F45 추천은 수업에 활용할 수 있는 자체 선정 목록입니다. F45와 제휴한 서비스가 아닙니다. 여러 사람, 거울, 가림, 카메라 이동은 큰 오차를 만듭니다.</p><p>팔꿈치와 무릎은 펴면 약 180°입니다. 몸통과 위팔 사이 각도를 어깨 각도로 표시합니다. 비교 점선은 자신의 첫 반복입니다. 버티기와 일부 이동 운동은 추적 가능 시간, 좌우 교대 동작은 선택한 쪽의 주기입니다. 백분율 변위는 화면상 몸통 길이 기준입니다.</p><p>근육은 운동별 대표 위치를 겹쳐 그립니다. 교정은 확인할 구간을 제시하는 시험용 규칙입니다. 통증이 있으면 동작을 멈추세요.</p><p><a href="https://www.kinovea.org/tools/references/2009%20-%20Winter%20-%20Table%204.1%20-%20Anthropometric%20data.pdf" target="_blank" rel="noopener">Winter 분절 자료</a> · <a href="https://www.acefitness.org/resources/everyone/exercise-library/" target="_blank" rel="noopener">ACE 운동 가이드</a> · <a href="./LICENSE-TensorFlow.txt">TensorFlow</a> · <a href="./LICENSE-Anatomy.txt">근육 지도</a></p>')
 let studio,rate=8,chosen='',frameIndex=0

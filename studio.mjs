@@ -1,8 +1,8 @@
-import {rateUnit} from './stations.mjs?v=40'
-import {spec,labels} from './program.mjs?v=40'
-import {render} from './layers.mjs?v=40'
-import {segments,series,scaleOf,phases} from './physics.mjs?v=40'
-import {dist} from './engine.mjs?v=40'
+import {rateUnit} from './stations.mjs?v=401'
+import {spec,labels} from './program.mjs?v=401'
+import {render} from './layers.mjs?v=401'
+import {segments,series,scaleOf,phases} from './physics.mjs?v=401'
+import {dist} from './engine.mjs?v=401'
 const $=s=>document.querySelector(s),finite=Number.isFinite,fmt=(x,n=1)=>finite(x)?x.toFixed(n):'—'
 const joints=['shoulder','elbow','hip','knee'],ids=[11,13,23,25]
 const name=i=>labels[joints[i]]

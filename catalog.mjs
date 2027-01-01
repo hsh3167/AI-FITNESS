@@ -2,6 +2,13 @@
 export const kit={
  bw:'맨몸',db:'덤벨',bb:'바벨',kb:'케틀벨',bag:'샌드백',ball:'메디신볼',trx:'TRX',band:'밴드',box:'박스·벤치',bar:'철봉',erg:'로잉·스키',bike:'바이크',sled:'슬레드',rope:'배틀로프',skip:'줄넘기',plate:'원판'
 }
+const startTips={
+ rowErg:'발판과 좌석, 손잡이까지 측면에서 담으세요. 무릎을 접고 팔을 뻗은 캐치에서 시작하세요.',
+ bikeErg:'측면에서 카메라 쪽 페달이 가장 낮은 순간부터 찍으세요. 고관절과 발목까지 담으세요.',
+ airBike:'핸들과 페달을 함께 담고 카메라 쪽 페달이 내려간 상태에서 시작하세요.',
+ trxHam:'누운 자세에서 스트랩에 건 뒤꿈치와 골반까지 담고 다리를 편 상태에서 시작하세요.',
+
+}
 const original={
  squat:'bw squat',push:'bw push up',lunge:'bw forward lunge',hinge:'bb,db,kb romanian deadlift rdl',press:'db,bb shoulder press',
  split:'box,db bulgarian split squat',goblet:'kb,db goblet squat',step:'box step up',thrust:'box,bb hip thrust',calf:'bw calf raise',
@@ -38,7 +45,7 @@ function add(category,body){
  const view=sig.startsWith('F')?'정면':'측면',signal=sig.replace(/^F/,'')
  if(meta[id]||!cue||!signalTips[signal.replace('+','')])throw Error('Invalid profile '+id)
  tag(id,gear,en)
- extra[id]=[category,name,view,signal,parts,signalTips[signal.replace('+','')],cue]
+ extra[id]=[category,name,view,signal,parts,startTips[id]||signalTips[signal.replace('+','')],cue]
  }
 }
 add(0,`
@@ -152,7 +159,7 @@ wallBall|월 볼 샷|wall ball shot 월볼|ball|knee|quad glute delt tri|선 자
 chestPass|메디신볼 체스트 패스|medicine ball chest pass|ball|reach+|pec tri frontDelt core|가슴 앞에서 손을 뻗었다 돌아오는 폭을 확인하세요. 패스 성공과는 별개입니다.
 `)
 add(6,`
-rowErg|로잉머신|rowing machine rowerg 로우에르그 로워|erg|knee+|quad glute lat bi|무릎을 접은 캐치에서 시작하세요. 다리를 민 다음 몸통과 팔이 이어지는지 확인하세요.
+rowErg|로잉머신|rowing machine rowerg 로우에르그 로워|erg|knee+|quad glute lat bi|다리를 민 다음 몸통과 팔이 이어지는지 확인하세요.
 skiErg|스키에르그|ski erg skierg 스키머신 스키에르그 더블 폴|erg|hand|lat abs tri glute|양손을 위에 둔 상태에서 시작해 손이 허벅지 옆까지 내려오는 구간을 셉니다.
 skiAlt|스키에르그 교대 당기기|ski erg alternate|erg|hand|lat tri oblique delt|선택한 쪽 손이 높은 곳에서 내려갔다 돌아오는 동안 반대팔의 타이밍을 살펴보세요.
 bikeErg|바이크에르그|bike erg bikeerg cycle 자전거 사이클|bike|knee|quad glute ham calf|해당 페달이 아래일 때부터 찍으세요. 한쪽 무릎 주기로 페달 회전을 추정합니다.
@@ -178,7 +185,7 @@ shuttle|셔틀런|shuttle run 왕복 달리기|bw|hold|quad ham glute calf|방�
 const aliases={db:'dumbbell',kb:'kettlebell',bb:'barbell',ball:'med ball 메디신볼 메디슨볼',bw:'bodyweight',box:'bench box',bag:'sandbag 샌드백 샌드벡',rope:'battle ropes 배틀로프 배틀로프웨이브',trx:'suspension 서스펜션 티알엑스',sled:'썰매 sled',erg:'erg',bike:'bike',band:'band',plate:'plate',bar:'pullup bar',skip:'skipping rope'}
 export function matches(d,query='',gear=''){
  const compact=s=>s.toLowerCase().replace(/[\s·_-]/g,'')
- const terms=[d.name,d.english,...d.gear.flatMap(k=>[k,kit[k],aliases[k]])].map(compact).join(' ')
+ const terms=[d.name,d.english,...d.gear.flatMap(k=>[k,k==='erg'?'':kit[k],aliases[k]])].map(compact).join(' ')
  return (!gear||d.gear.includes(gear))&&query.trim().split(/\s+/).every(x=>terms.includes(compact(x)))
 }
 export const featured=['rowErg','skiErg','airBike','sledPush','sledPull','ropeAlt','wallBall','bagLunge','farmer','broadBurpee','snatch','cleanPress','pushPress','renegade','trxRow','slam','reverse','lateral','walkLunge','swing','thruster','burpee','box','climb']

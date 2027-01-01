@@ -1,6 +1,6 @@
-import {good,dist} from './engine.mjs?v=40'
-import {pair,mix,matchTime} from './physics.mjs?v=40'
-import {targets,groups,labels} from './program.mjs?v=40'
+import {good,dist} from './engine.mjs?v=401'
+import {pair,mix,matchTime} from './physics.mjs?v=401'
+import {targets,groups,labels} from './program.mjs?v=401'
 export function render(c,frames,r,data,j,opts){
  const ctx=c.getContext('2d'),p=frames[j].p,mode=opts.mode,u=Math.max(c.width,c.height)/465
  const lime='#bbfa55',blue='#5edaff',gold='#ffbe43',coral='#ff806c',white='#fff'

@@ -80,3 +80,7 @@
 #timing .intervalTitle{margin-top:25px}
 .windowLink{padding:0;height:34px;display:inline;color:var(--lime);font-size:14px}
 @media(max-width:390px){#timing th,#timing td{font-size:12px;padding:8px 2px}.windowLink{font-size:12px}}
+#equipment{max-width:100%;appearance:auto;padding:0 8px}
+@media(max-width:720px){.finder{grid-template-columns:minmax(0,1fr) 120px}.finder input::placeholder{font-size:13px}#equipment{font-size:14px}}
+.mobileLink{display:block;width:min(100%,288px);margin:16px auto;border-radius:12px;image-rendering:pixelated}
+@media(max-width:950px),(pointer:coarse){#mobileQR{display:none}}

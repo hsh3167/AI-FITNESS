@@ -1,4 +1,4 @@
-import {extra,meta} from './catalog.mjs?v=40'
+import {extra,meta} from './catalog.mjs?v=401'
 // category, name, view, movement signal, targets (prime movers first), recording tip, cue
 const table={
  squat:[0,'스쿼트','측면','knee','quad glute add core','발과 머리까지 옆에서 담으세요.','발바닥 전체를 지지하고 골반과 어깨가 함께 올라오는지 확인하세요.'],

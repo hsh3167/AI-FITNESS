@@ -1,7 +1,7 @@
-import {anatomy} from './anatomy.mjs?v=40'
+import {anatomy} from './anatomy.mjs?v=401'
 
 // These surface regions illustrate typical muscle groups. They are not EMG data.
-import {groups,targets} from './program.mjs?v=40'
+import {groups,targets} from './program.mjs?v=401'
 export {groups,targets}
 const extra={
  Front:{

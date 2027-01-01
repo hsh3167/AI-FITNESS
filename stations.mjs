@@ -1,4 +1,4 @@
-import {spec} from './program.mjs?v=40'
+import {spec} from './program.mjs?v=401'
 const finite=Number.isFinite
 const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null
 const machines=['rowErg','skiErg','skiAlt','bikeErg','airBike']

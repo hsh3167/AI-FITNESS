@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {angle,cycles,identify,analyze} from './engine.mjs?v=40'
+import {angle,cycles,identify,analyze} from './engine.mjs?v=401'
 assert.equal(angle({x:1,y:0},{x:0,y:0},{x:0,y:1}),90)
 const samples=Array.from({length:73},(_,i)=>{
  const z=(1-Math.cos(i*Math.PI/12))/2
@@ -16,8 +16,8 @@ assert.equal(cycles(samples.slice(0,12),'knee').length,0)
 assert.equal(cycles(samples.filter(f=>f.t<1||f.t>2),'knee').length,2)
 assert.ok(analyze(samples.map(f=>({t:f.t,p:[]}))).err)
 console.log('10 checks passed')
-import {muscleMap,groups,targets} from './muscles.mjs?v=40'
-import {moves} from './engine.mjs?v=40'
+import {muscleMap,groups,targets} from './muscles.mjs?v=401'
+import {moves} from './engine.mjs?v=401'
 for (const [m,labels] of Object.entries(moves)){
  const map=muscleMap(m)
  assert.equal((map.match(/<figure>/g)||[]).length,2)
@@ -29,8 +29,8 @@ for (const [m,labels] of Object.entries(moves)){
  }
 }
 console.log('All 150 muscle maps match their exercise labels and contain selectable paths.')
-import {segments,scaleOf,moment,com,derivatives,location,series,matchTime,phases} from './physics.mjs?v=40'
-import {autoIds,spec} from './program.mjs?v=40'
+import {segments,scaleOf,moment,com,derivatives,location,series,matchTime,phases} from './physics.mjs?v=401'
+import {autoIds,spec} from './program.mjs?v=401'
 assert.equal(Object.keys(spec).length,150)
 assert.equal(autoIds.size,19)
 const near=(a,b)=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<1e-7,a+' != '+b)
@@ -77,9 +77,9 @@ assert.equal(identify(samples.map(f=>({...f,tilt:NaN}))),'')
 assert.equal(identify(samples.map(f=>({...f,tilt:75,line:NaN,len:110,wristY:144,hip:176,elbow:165-70*f.z}))),'push')
 console.log('Catalog, motion, timing, missing data and mechanics checks passed.')
 
-import {featured,kit,matches} from './catalog.mjs?v=40'
-import {feature} from './engine.mjs?v=40'
-import {intervalReview,cadence,minRange} from './stations.mjs?v=40'
+import {featured,kit,matches} from './catalog.mjs?v=401'
+import {feature} from './engine.mjs?v=401'
+import {intervalReview,cadence,minRange} from './stations.mjs?v=401'
 assert.equal(new Set(Object.values(spec).map(x=>x.name)).size,150)
 assert.equal(feature(p,0).knee,180)
 for(const [id,d] of Object.entries(spec)){
@@ -129,3 +129,5 @@ for(const rate of [8,15,30]){
  assert.equal(analyze(erg,'sledPush').seconds,6)
 }
 console.log('150 profiles and synthetic machine / rope sequences at 8, 15 and 30 fps passed.')
+assert.deepEqual(Object.keys(spec).filter(id=>matches(spec[id],'로잉')),['rowErg'])
+assert.ok(spec.rowErg.tip.includes('무릎을 접고'))
