@@ -1,5 +1,6 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="theme-color" content="#101316"><link rel="manifest" href="formfit.webmanifest"><link rel="apple-touch-icon" href="appicon.png"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Formfit · 운동 자세 분석</title>
 <link rel="stylesheet" href="style.css?v=40"><link rel="stylesheet" href="studio.css?v=401">
+<link rel="stylesheet" href="viewer.css?v=41">
 <header><div class="wrap bar"><a class="brand" href="./" aria-label="Formfit 홈"><svg viewBox="0 0 40 36" width="39" fill="#c0fa53"><path d="M10 3H40L36 11H7ZM5 15H31L27 23H12L8 33H0Z"/></svg>Formfit</a><nav><button id="home" class="on">자세 분석</button><button id="history">운동 기록</button></nav><button id="storage" class="outline"><i data-i="cloud"></i>저장 설정</button></div></header>
 <main class="wrap">
 <section id="landing">
@@ -9,7 +10,7 @@
 <g opacity=".94"><path d="M316 158L356 224L431 157L543 300L400 256L478 399L410 426"/><path d="M543 300V134 M400 256V400" stroke-dasharray="4 5" stroke-width="1.3" opacity=".74"/><path d="M460 274A63 63 0 0 1 430 311L400 256Z M502 248A66 66 0 0 1 543 234L543 300Z" fill="#c0fa53" fill-opacity=".18" stroke-width="1.4"/></g>
 <use href="#pt" x="316" y="158"/><use href="#pt" x="356" y="224"/><use href="#pt" x="431" y="157"/><use href="#pt" x="543" y="300"/><use href="#pt" x="400" y="256"/><use href="#pt" x="478" y="399"/><use href="#pt" x="410" y="426"/>
 </svg></div>
-<div class="copy"><div class="kicker"><span></span>FORMFIT 4.0</div><h1>운동 자세 분석</h1><p>운동 영상에서 반복 횟수와 관절 각도를 확인하세요.<br class="wide"> F45 기구 운동을 포함해 150종을 분석합니다.</p>
+<div class="copy"><div class="kicker"><span></span>FORMFIT 4.1</div><h1>운동 자세 분석</h1><p>운동 영상에서 반복 횟수와 관절 각도를 확인하세요.<br class="wide"> 150종 운동 분석과 3D 골격 보기를 지원합니다.</p>
 <div class="actions"><button id="choose" class="lime"><i data-i="upload"></i>영상 선택</button><button class="glass capture" id="shoot"><i data-i="video"></i>바로 촬영</button><button class="glass" id="demo"><i data-i="play"></i>예시 영상 분석</button></div>
 <div class="prefs"><label for="fps">분석 속도</label><select id="fps"><option value="8">8 fps · 빠르게</option><option value="15">15 fps · 표준</option><option value="30">30 fps · 촘촘하게</option></select></div><small><i data-i="lock"></i>영상은 이 기기에서만 분석됩니다.</small></div>
 </div>
@@ -23,6 +24,7 @@
 <div class="panel player"><div id="screen"><video muted playsinline preload="auto"></video><canvas></canvas></div>
 <div class="controls"><button class="flat" id="play" aria-label="재생"><i data-i="play"></i></button><input id="seek" type="range" aria-label="재생 위치" step=".01" min="0" max="1" value="0"><span id="time">0:00</span><button class="flat" id="speed">1×</button></div>
 <div class="row sub"><span id="sample"></span><strong id="live"></strong></div></div>
+<section id="space" class="panel" hidden aria-label="3D 자세 분석"></section>
 <div id="studio" class="panel" hidden></div><div id="credit" hidden>예시 · <a href="https://commons.wikimedia.org/wiki/File:Bodyweight_Squats.gif" target="_blank" rel="noopener">Danielflefil, Bodyweight Squats</a> · 크기 변경 및 3회 반복 · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></div>
 </div>
 <div class="panel" id="sidebar">
@@ -36,4 +38,4 @@
 <dialog><div class="row"><h2 id="dtitle"></h2><button id="close" aria-label="닫기" class="flat">✕</button></div><div id="body"></div></dialog>
 <input id="camera" type="file" accept="video/*" capture="environment" hidden><input id="file" type="file" accept="video/*" hidden><input id="json" type="file" accept=".json,application/json" multiple hidden>
 <div id="toast" role="status" hidden></div>
-<script src="tf.js"></script><script src="backend.js"></script><script type="module" src="app.mjs?v=401"></script></html>
+<script src="tf.js"></script><script src="backend.js"></script><script type="module" src="app.mjs?v=41"></script></html>
