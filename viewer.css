@@ -60,7 +60,7 @@
 #tracker progress{margin:0;flex:1}
 #track{background:var(--lime);color:#132008;border:none;padding:0 14px}
 .gearOptions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.gearOptions select{border-radius:8px;color:#e6ebf0;background:#101418;height:42px;min-width:0;width:100%;font-size:15px;padding-left:9px;border:1px solid #40444b}
+.gearOptions select{max-width:100%;padding-right:28px;border-radius:8px;color:#e6ebf0;background-color:#101418;height:42px;min-width:0;width:100%;font-size:15px;padding-left:9px;border:1px solid #40444b}
 .gearSummary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#27241f;border-radius:9px;padding:4px 10px;margin-top:10px;font-size:14px}
 .gearSummary b{color:#ffcb6c;margin-right:auto}
 .gearSummary button{font-size:14px}

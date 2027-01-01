@@ -13,7 +13,7 @@ export function crops(p,w,h){
  const hands=p.slice(15,17).filter(good),size=torso(p)
  if(!hands.length||size<14)return []
  const x=mean(hands.map(a=>a.x)),y=mean(hands.map(a=>a.y))
- return [Math.min(w,h),Math.min(w,h,Math.round(size*2.6))].map((s,i)=>({
+ return [Math.min(w,h),Math.min(w,h,Math.round(size*2.1))].map((s,i)=>({
   x:clamp(Math.round((i?x:w/2)-s/2),0,w-s),y:clamp(Math.round((i?y:h/2)-s/2),0,h-s),s
  }))
 }
@@ -31,7 +31,7 @@ export function classify(samples){
  for(const k of ['db','bb']){
   const context=mean(samples.map(a=>a[0][k])),hand=mean(samples.map(a=>a[1][k]))
   scores[k]=.55*context+.45*hand
-  if(context<.13||hand<.16||!samples.some(a=>a[1][k]>.38)||samples.filter(a=>Math.max(a[0][k],a[1][k])>.24).length<samples.length*.4)scores[k]=0
+  if(context<.13||hand<.22||samples.filter(a=>a[1][k]>.31).length<2||samples.filter(a=>Math.max(a[0][k],a[1][k])>.24).length<samples.length*.4)scores[k]=0
  }
  const k=scores.bb>scores.db?'bb':'db'
  return scores[k]>.21&&scores[k]>1.28*Math.min(scores.bb,scores.db)?k:null

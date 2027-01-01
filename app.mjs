@@ -1,4 +1,4 @@
-import {setupEquipment} from './equipment.mjs?v=42'
+import {setupEquipment} from './equipment.mjs?v=421'
 import {setupViewer} from './viewer.mjs?v=42'
 import {kit,matches,featured} from './catalog.mjs?v=401'
 import {countLabel} from './stations.mjs?v=401'

@@ -1,4 +1,4 @@
-import {classify,crops,hz,locate,names,predict,resample} from './tracking.mjs?v=42'
+import {classify,crops,hz,locate,names,predict,resample} from './tracking.mjs?v=421'
 import {good} from './engine.mjs?v=401'
 import {waitEvent} from './decode.mjs'
 
@@ -64,7 +64,7 @@ async function scan(src,frames,rate,c,kind,hand,signal,status){
 const template=`
  <div class="spaceHead"><h3>기구 궤적 <span>BETA</span></h3><button class="outline" id="track">기구 추적 시작</button></div>
  <div class="gearOptions">
- <select aria-label="추적 기구"><option value="">기구 자동 인식</option><option value="bb">바벨</option><option value="db">덤벨</option></select>
+ <select aria-label="추적 기구"><option value="">자동 인식</option><option value="bb">바벨</option><option value="db">덤벨</option></select>
  <select aria-label="기구를 든 손"><option value="">손 자동 선택</option><option value="0">왼손</option><option value="1">오른손</option></select>
  </div>
  <div class="spaceHead" hidden><progress aria-label="기구 추적 진행률" max="1" value="0"></progress><button class="flat">취소</button></div>
