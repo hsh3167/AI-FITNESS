@@ -1,8 +1,10 @@
-import {spec,categories,labels,autoIds} from './program.mjs'
-import {createStudio} from './studio.mjs'
-import {render} from './layers.mjs'
-import {muscleMap,focusMuscle} from './muscles.mjs?v=30'
-import {moves,analyze,good} from './engine.mjs?v=30'
+import {kit,matches,featured} from './catalog.mjs?v=40'
+import {countLabel} from './stations.mjs?v=40'
+import {spec,categories,labels,autoIds} from './program.mjs?v=40'
+import {createStudio} from './studio.mjs?v=40'
+import {render} from './layers.mjs?v=40'
+import {muscleMap,focusMuscle} from './muscles.mjs?v=40'
+import {moves,analyze,good} from './engine.mjs?v=40'
 const $=s=>document.querySelector(s),v=$('video'),c=$('canvas'),ctx=c.getContext('2d')
 const paths={cloud:'M6 19a5 5 0 0 1-1-10 7 7 0 0 1 14 1 4.5 4.5 0 0 1-.5 9H6Z',upload:'M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6',play:'M6 4l13 8-13 8Z',pause:'M8 5v14m8-14v14',lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 4v3',video:'M3 6h12v12H3zM15 10l6-3v10l-6-3',next:'M9 6l6 6-6 6'}
 const icon=k=>'<svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="'+paths[k]+'"/></svg>'
@@ -36,25 +38,39 @@ function menuOptions(select){
 menuOptions(type)
 function guide(m){
  const d=moves[m]
- modal(d[0],'<h3>'+d[1]+' 촬영 · '+(spec[m].auto?'자동 판별 후보':'직접 선택')+'</h3><p>'+d[5]+'</p><button class="lime" id="manual">이 종목으로 영상 선택</button>'+muscleMap(m,true)+'<h3>동작 포인트</h3><p>'+d[6]+'</p>')
- $('#manual').onclick=()=>choose(m)
+ modal(d[0],'<h3>'+d[1]+' 촬영 · '+spec[m].gear.map(k=>kit[k]).join(' / ')+' · '+(spec[m].auto?'자동 판별 후보':'직접 선택')+'</h3><p>'+d[5]+'</p><p>'+countLabel(m)+' · '+(spec[m].hold?'추적 가능한 구간':d[2]+'의 변화')+'</p><button class="lime" id="manual">이 종목으로 영상 선택</button><button class="outline capture" id="film">바로 촬영</button>'+muscleMap(m,true)+'<h3>동작 포인트</h3><p>'+d[6]+'</p>')
+ $('#manual').onclick=()=>choose(m);$('#film').onclick=()=>choose(m,true)
 }
-function menu(cat=-1){
+const query=$('#search'),equipment=$('#equipment'),count=$('#found')
+for(const [k,name] of Object.entries(kit))equipment.add(new Option(name,k))
+const tabs=['기본 5','F45 추천',...categories,'전체 '+list.length]
+let activeTab=0
+const allTab=tabs.length-1
+function menu(i=activeTab){
+ activeTab=i
+ const basic=i===0,short=i===1,gear=equipment.value
+ const entries=(short?featured:list).filter(m=>(basic?!!art[m]:short||i===allTab||spec[m].cat===i-2)&&matches(spec[m],query.value,gear))
  cards.innerHTML=''
- const feature=cat===-1
- cards.className=feature?'':'library'
- filters.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i-1===cat)))
- for(const m of list.filter(m=>feature?art[m]:cat===4||spec[m].cat===cat)){
+ cards.className=basic?'':'library'
+ filters.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+ count.textContent=(short?'F45 수업용 추천 · ':'')+entries.length+'종'+(basic?' · 영상 선택 시 '+autoIds.size+'종 자동 추정':' · 종목을 눌러 촬영 방향과 운동 부위를 확인하세요.')
+ if(!entries.length){
+ const clear=document.createElement('button')
+ clear.className='outline';clear.textContent='조건 지우고 전체 보기';clear.onclick=()=>{query.value='';equipment.value='';menu(allTab)}
+ cards.append(clear);return
+ }
+ for(const m of entries){
  const d=moves[m],btn=document.createElement('button')
- btn.className=feature?'card':'tile'
- btn.innerHTML=(feature?pose(m):'')+'<strong>'+d[0]+'</strong><span>'+d[1]+' 촬영'+(feature?'':' · '+(spec[m].auto?'자동 후보':'직접 선택'))+'</span><i>'+icon('next')+'</i>'
+ btn.className=basic?'card':'tile'
+ btn.innerHTML=(basic?pose(m):'')+'<strong>'+d[0]+'</strong><span>'+d[1]+' 촬영'+(basic?'':' · '+(spec[m].auto?'자동 후보':'직접 선택'))+'</span><i>'+icon('next')+'</i>'
  btn.onclick=()=>guide(m);cards.append(btn)
  }
 }
-;['기본 5',...categories,'전체 32'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>menu(i-1);filters.append(b)})
+tabs.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{query.value='';equipment.value='';menu(i)};filters.append(b)})
+query.oninput=equipment.onchange=()=>menu(allTab)
 menu()
-$('#guide').onclick=()=>modal('촬영 가이드','<h3>한 사람 · 한 종목</h3><p>카메라를 고정하고 전신과 기구를 담아 주세요. 운동 선택에서 종목을 누르면 권장 방향이 보입니다. 정지 동작은 실제 버티는 구간만, 반복 동작은 처음 자세로 돌아오기까지 찍으세요.</p><h3>분석 속도</h3><p>초당 8·15·30번 영상에서 표본을 뽑습니다. 원본보다 높은 설정은 새 정보를 만들 수 없고 처리 시간이 길어집니다. 최대 3분, MP4(H.264) 권장입니다.</p><h3>중량 분석</h3><p>측면 또는 정면에서 운동 방향과 나란한 기준 길이를 준비하세요. 운동역학에서 영상 위 양 끝점을 지정하고 실제 길이와 중량을 입력합니다.</p>')
-$('#info').onclick=()=>modal('분석 기준 및 한계','<p>MoveNet 단일 인물 모델로 추정한 2D 관절과 운동 규칙을 사용합니다. 32종 중 '+autoIds.size+'가지가 자동 판별 후보이며 기구와 변형 동작은 직접 확인하세요. 여러 사람, 거울, 가림, 카메라 이동은 큰 오차를 만듭니다.</p><p>팔꿈치와 무릎은 펴면 약 180°입니다. 몸통과 위팔 사이 각도를 어깨 각도로 표시합니다. 비교 점선은 자신의 첫 반복입니다. 플랭크는 추적 가능 시간, 좌우 교대 동작은 선택한 쪽의 주기입니다. 백분율 변위는 화면상 몸통 길이 기준입니다.</p><p>근육은 운동별 대표 위치를 겹쳐 그립니다. 교정은 확인할 구간을 제시하는 시험용 규칙입니다. 통증이 있으면 동작을 멈추세요.</p><p><a href="https://www.kinovea.org/tools/references/2009%20-%20Winter%20-%20Table%204.1%20-%20Anthropometric%20data.pdf" target="_blank" rel="noopener">Winter 분절 자료</a> · <a href="https://www.acefitness.org/resources/everyone/exercise-library/" target="_blank" rel="noopener">ACE 운동 가이드</a> · <a href="./LICENSE-TensorFlow.txt">TensorFlow</a> · <a href="./LICENSE-Anatomy.txt">근육 지도</a></p>')
+$('#guide').onclick=()=>modal('촬영 가이드','<h3>한 사람 · 한 종목</h3><p>휴대폰에서는 영상 선택으로 갤러리를 열거나 바로 촬영을 누르세요. 브라우저에 따라 파일 선택 화면이 열릴 수 있습니다. 카메라를 고정하고 전신과 기구를 담아 주세요. 운동 선택에서 종목을 누르면 권장 방향이 보입니다. 정지 동작은 실제 버티는 구간만, 반복 동작은 처음 자세로 돌아오기까지 찍으세요.</p><h3>분석 속도</h3><p>초당 8·15·30번 영상에서 표본을 뽑습니다. 원본보다 높은 설정은 새 정보를 만들 수 없고 처리 시간이 길어집니다. 최대 3분, MP4(H.264) 권장입니다.</p><h3>중량 분석</h3><p>측면 또는 정면에서 운동 방향과 나란한 기준 길이를 준비하세요. 운동역학에서 영상 위 양 끝점을 지정하고 실제 길이와 중량을 입력합니다.</p>')
+$('#info').onclick=()=>modal('분석 기준 및 한계','<p>MoveNet 단일 인물 모델로 추정한 2D 관절과 운동 규칙을 사용합니다. 150종 중 '+autoIds.size+'가지가 자동 판별 후보이며 기구와 변형 동작은 직접 선택하세요. F45 추천은 수업에 활용할 수 있는 자체 선정 목록입니다. F45와 제휴한 서비스가 아닙니다. 여러 사람, 거울, 가림, 카메라 이동은 큰 오차를 만듭니다.</p><p>팔꿈치와 무릎은 펴면 약 180°입니다. 몸통과 위팔 사이 각도를 어깨 각도로 표시합니다. 비교 점선은 자신의 첫 반복입니다. 버티기와 일부 이동 운동은 추적 가능 시간, 좌우 교대 동작은 선택한 쪽의 주기입니다. 백분율 변위는 화면상 몸통 길이 기준입니다.</p><p>근육은 운동별 대표 위치를 겹쳐 그립니다. 교정은 확인할 구간을 제시하는 시험용 규칙입니다. 통증이 있으면 동작을 멈추세요.</p><p><a href="https://www.kinovea.org/tools/references/2009%20-%20Winter%20-%20Table%204.1%20-%20Anthropometric%20data.pdf" target="_blank" rel="noopener">Winter 분절 자료</a> · <a href="https://www.acefitness.org/resources/everyone/exercise-library/" target="_blank" rel="noopener">ACE 운동 가이드</a> · <a href="./LICENSE-TensorFlow.txt">TensorFlow</a> · <a href="./LICENSE-Anatomy.txt">근육 지도</a></p>')
 let studio,rate=8,chosen='',frameIndex=0
 let session=0,url,frames=[],result,manual='',demo=false,running=false,localId,model
 const time=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
@@ -65,9 +81,28 @@ function clearVideo(){
 }
 function show(id){for(let el of ['landing','analysis','records'])$('#'+el).hidden=id!==el;$('#home').classList.toggle('on',id!=='records');$('#history').classList.toggle('on',id==='records');window.scrollTo(0,0)}
 $('#home').onclick=$('#cancel').onclick=()=>{clearVideo();show('landing')}
-function choose(m=''){dialog.close();manual=m;$('#file').value='';$('#file').click()}
+function choose(m='',camera=false){
+ dialog.close();manual=m
+ const input=$(camera?'#camera':'#file');input.value='';input.click()
+}
+$('#shoot').onclick=()=>choose('',true)
+const refine=$('#refine'),suggest=$('#suggest')
+function closeSuggestions(){suggest.innerHTML='';suggest.hidden=true;refine.value=''}
+refine.oninput=()=>{
+ suggest.innerHTML='';suggest.hidden=!refine.value.trim()
+ if(suggest.hidden)return
+ const found=list.filter(m=>matches(spec[m],refine.value))
+ if(!found.length)suggest.textContent='일치하는 종목이 없어요. 기구 이름으로 찾아보세요.'
+ for(const m of found){
+ const b=document.createElement('button')
+ b.textContent=spec[m].name+' · '+spec[m].view
+ b.onclick=()=>{closeSuggestions();report(m)}
+ suggest.append(b)
+ }
+}
+refine.onkeydown=e=>{if(e.key==='Escape')closeSuggestions()}
 $('#choose').onclick=$('#new').onclick=()=>choose()
-$('#file').onchange=e=>{if(e.target.files[0])start(e.target.files[0],manual)}
+$('#camera').onchange=$('#file').onchange=e=>{if(e.target.files[0])start(e.target.files[0],manual)}
 $('#demo').onclick=()=>start(null,'')
 $('#hero').ondragover=e=>e.preventDefault()
 $('#hero').ondrop=e=>{e.preventDefault();if(e.dataTransfer.files[0])start(e.dataTransfer.files[0],'')}
@@ -75,7 +110,7 @@ function waitFor(name,action){
  return new Promise((ok,fail)=>{
  const stop=()=>{clearTimeout(timer);v.removeEventListener(name,yes);v.removeEventListener('error',no);v.removeEventListener('emptied',no)}
  const yes=()=>{stop();ok()},no=()=>{stop();fail(Error('영상을 읽지 못했어요. MP4(H.264) 파일로 다시 시도하세요.'))}
- const timer=setTimeout(no,18000);v.addEventListener(name,yes);v.addEventListener('error',no);if(name!=='loadeddata')v.addEventListener('emptied',no);action()
+ const timer=setTimeout(no,18000);v.addEventListener(name,yes);v.addEventListener('error',no);if(name!=='loadedmetadata'&&name!=='loadeddata')v.addEventListener('emptied',no);action()
  })
 }
 async function loadModel(){
@@ -104,11 +139,11 @@ const controls=['#play','#speed','#seek']
 async function start(file,m){
  clearVideo();const id=session;running=true;rate=+$('#fps').value;$('#side').value='auto';$('#sample').textContent=rate+' fps';localId=crypto.randomUUID();demo=!file
  show('analysis');$('#details').innerHTML='';$('#progress').hidden=false;$('#result').hidden=true;$('#credit').hidden=!demo
- $('#current').textContent=demo?'예시 영상 분석':'영상 분석';$('#progress p').textContent='분석하는 동안 화면을 열어 두세요.';$('#status').textContent='영상 준비 중';$('progress').value=0
+ $('#current').textContent=demo?'예시 영상 분석':'영상 분석';$('#progress p').textContent='분석하는 동안 화면을 열어 두세요. 긴 영상은 8 fps를 권장합니다.';$('#status').textContent='영상 준비 중';$('progress').value=0
  controls.forEach(k=>$(k).disabled=true);$('#seek').value=0;$('#time').textContent='0:00';$('#live').textContent='';v.playbackRate=1;$('#speed').textContent='1×'
  try{
  if(file)url=URL.createObjectURL(file)
- await waitFor('loadeddata',()=>{v.src=url||'./sample.mp4';v.load()})
+ await waitFor('loadedmetadata',()=>{v.src=url||'./sample.mp4';v.load()})
  if(id!==session)return
  if(!v.videoWidth||!(v.duration>=1&&v.duration<=180.1))throw Error('길이가 1초~3분인 영상을 선택하세요.')
  $('#seek').max=v.duration
@@ -122,7 +157,9 @@ async function start(file,m){
  const n=Math.ceil(v.duration*rate)
  for(let j=0;j<n;j++){
  const t=j/rate
- if(j)await waitFor('seeked',()=>v.currentTime=t)
+ if(j||v.readyState<2)await waitFor('seeked',()=>v.currentTime=j?t:Math.min(.001,v.duration/2))
+ if(id!==session)return
+ if(v.readyState<2)await waitFor('loadeddata',()=>{})
  if(id!==session)return
  b.drawImage(v,0,0,c.width,c.height)
  const p=net(buf)
@@ -133,7 +170,7 @@ async function start(file,m){
  $('#progress').hidden=true;$('#result').hidden=false;report(m)
  }catch(e){
  if(id!==session)return
- running=false;console.warn(e.stack);$('#status').textContent=/영상|길이/.test(e.message)?e.message:'분석 모델을 시작하지 못했어요. 최신 Chrome 또는 Safari에서 다시 열어 주세요.';$('#progress p').textContent='다른 영상을 선택하거나 처음으로 돌아가세요.'
+ running=false;console.warn(e.stack);$('#status').textContent=/영상|길이/.test(e.message)?e.message:'분석 모델을 시작하지 못했어요. 최신 Chrome 또는 Safari에서 다시 열어 주세요.';$('#progress p').textContent='휴대폰에서 재생되지 않으면 H.264 방식의 MP4 파일로 다시 시도하세요.'
  }
 }
 function sync(){
@@ -156,7 +193,7 @@ function jump(t){v.pause();v.currentTime=t;sync();if(innerWidth<950)$('#screen')
 type.onchange=()=>report(type.value)
 $('#side').onchange=()=>report(chosen)
 function report(m){
- chosen=m;v.pause()
+ closeSuggestions();chosen=m;v.pause()
  result=analyze(frames,m,$('#side').value)
  const r=result,d=moves[r.m],a=r.reps,sp=spec[r.m]
  type.value=r.m;type.options[0].textContent='자동 판별'
@@ -167,7 +204,7 @@ function report(m){
  frameIndex=-1;studio=createStudio(frames,r,jump,v,c)
  if(r.err){if(d)$('#stats').innerHTML=muscleMap(r.m);if(!demo&&read().some(x=>x.id===localId))write(read().filter(x=>x.id!==localId));jump(0);return}
  const row={id:localId,date:new Date().toISOString(),m:r.m,reps:a.map(x=>({t:x.t,min:x.min})),coverage:r.coverage,seconds:Math.min(r.seconds,v.duration),side:r.side,peak:r.peak}
- $('#stats').innerHTML=stats(row)+muscleMap(r.m)+'<div class="notes"><h3>자세 체크</h3>'+r.notes.map(n=>'<button data-t="'+n.t+'"><b>'+time(n.t)+'</b>'+n.title+'<p>'+n.msg+'</p></button>').join('')+'</div>'
+ $('#stats').innerHTML=stats(row)+'<p class="measureTip">'+(r.hold?'추적 가능한 시간입니다. 휴식이 포함될 수 있어요.':d[2]+' 기준'+(sp.unit==='%'?' · 화면 속 몸통 길이 대비 %':'')+' · '+sp.view+' 촬영 권장')+'</p>'+muscleMap(r.m)+'<div class="notes"><h3>자세 체크</h3>'+r.notes.map(n=>'<button data-t="'+n.t+'"><b>'+time(n.t)+'</b>'+n.title+'<p>'+n.msg+'</p></button>').join('')+'</div>'
  $('#details').innerHTML='<div class="panel">'+(r.hold?'':'<h3>반복별 '+d[2]+'</h3><p>'+(r.peak?'최댓값':'최솟값')+'을 누르면 해당 순간으로 이동합니다. '+sp.tip+'</p><div class="rep">'+a.map((x,i)=>'<button data-t="'+x.t+'">'+(i+1)+'회<b>'+x.min+sp.unit+'</b><span>'+time(x.t)+'</span></button>').join('')+'</div>')+'<p>'+(demo?'같은 동작을 3번 반복한 예시입니다. 기록에 저장되지 않습니다.':'원본 영상은 저장하지 않습니다. 촬영 방향이 같은 기록끼리 비교하세요.')+'</p><div class="save"><button id="export" class="outline">분석 기록 저장</button><button id="print" class="outline">보고서 인쇄 / PDF</button></div></div>'
  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{studio.setMode('compare');jump(+b.dataset.t)})
  $('#print').onclick=()=>print()
@@ -187,7 +224,7 @@ function stats(r){
  const d=spec[r.m]
  if(d.hold)return '<div class="metrics"><div><span>추적 시간</span><b>'+r.seconds.toFixed(1)+'초</b></div></div>'
  const value=(r.peak?Math.max:Math.min)(...r.reps.map(x=>x.min))
- return '<div class="metrics"><div><span>반복 횟수</span><b>'+r.reps.length+'회</b></div><div><span>정점 평균</span><b>'+avg(r)+d.unit+'</b></div><div><span>'+(r.peak?'최댓값':'최솟값')+'</span><b>'+value+d.unit+'</b></div></div>'
+ return '<div class="metrics"><div><span>'+countLabel(r.m)+'</span><b>'+r.reps.length+'회</b></div><div><span>정점 평균</span><b>'+avg(r)+d.unit+'</b></div><div><span>'+(r.peak?'최댓값':'최솟값')+'</span><b>'+value+d.unit+'</b></div></div>'
 }
 function records(){
  const list=read();$('#log').innerHTML=list.length?'':'<div class="panel">저장된 기록이 없습니다. 영상을 분석하면 여기에 표시됩니다.</div>'

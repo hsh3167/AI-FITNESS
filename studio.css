@@ -42,3 +42,41 @@
 @media(max-width:720px){#hero{min-height:0}.prefs{margin:10px 0;font-size:13px}.prefs select{height:34px}.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.filters button{padding:0 4px;height:36px;font-size:13px}.tile{padding:12px;grid-template-columns:1fr}.tile i{display:none}.tile strong{font-size:15px}.tile span{font-size:12px}.grid{margin-bottom:14px}#studio{padding:11px}#timing table{font-size:13px}.layers button{font-size:13px;min-height:37px;padding:2px;line-height:1.1}.controlGrid{gap:7px}#angles b,#moments b{font-size:17px}#angles div,#moments div{font-size:13px}.caption{font-size:13px}#mech select{font-size:14px}.marktools{gap:5px}.marktools button{font-size:13px}.layers button:last-child{letter-spacing:-.09em}.heading{flex-wrap:wrap}}
 @container(max-width:320px){.layers{grid-template-columns:repeat(3,1fr)}.controlGrid{grid-template-columns:1fr}.trace .row{flex-wrap:wrap}}
 @media print{#studio .layers,.marktools,#csv,.prefs,#graph,.caption,#mech details{display:none}#studio{break-inside:avoid}}
+.finder{display:grid;grid-template-columns:1fr minmax(140px,20%);gap:10px;margin-bottom:14px}
+.finder input,#refine,.finder select{border:1px solid #383d44;border-radius:10px;background:#181b20;color:white;font:inherit;padding:0 15px;height:46px;width:100%;min-width:0}
+#refine{margin-bottom:12px;background:#101215}
+.finder input::placeholder,#refine::placeholder{color:#9aa2ad}
+.finder input:focus,#refine:focus{outline:1px solid var(--lime)}
+#suggest{max-height:218px;overflow:auto;background:#101215;border-radius:10px;padding:4px;margin:0 0 12px;color:var(--muted)}
+#suggest button{font-size:14px;justify-content:flex-start;text-align:left;width:100%}
+.filters{margin-bottom:8px;gap:7px}
+.filters button{padding:0 13px}
+#found,.measureTip{font-size:14px;color:var(--muted);margin:8px 0 14px}
+#cards .tile{min-width:0;overflow-wrap:anywhere}
+#cards .tile i{padding:4px}
+#cards .tile strong{line-height:1.35}
+.capture{display:none}
+@media(pointer:coarse),(max-width:950px){
+ .capture{display:flex}.actions{flex-wrap:wrap;gap:7px}.actions button{min-width:0;padding:0 9px}
+ #shoot{color:var(--lime)}#film{width:100%}#manual{width:100%}
+ .actions #demo{height:36px;border:0;background:transparent;color:#d2d7df;flex:0 0 100%;justify-content:flex-start;padding:0}
+ .prefs{margin:6px 0 8px}.actions{margin:15px 0 6px}
+ #mech input,#mech select,#type,#side,.prefs select,#mapType{font-size:16px}
+}
+@media(max-width:720px){
+ .finder{grid-template-columns:1fr 105px;gap:6px;margin-bottom:10px}
+ .finder input,.finder select{padding:0 8px;height:42px}
+ .filters{display:flex;overflow-x:auto;flex-wrap:nowrap;gap:6px;padding:2px 0 6px;scrollbar-width:thin}
+ .filters button{padding:0 12px;flex-shrink:0}
+ #found{font-size:12px;margin:2px 0 12px}
+ #cards.library{gap:9px}
+ #cards .tile{padding:11px 10px}
+ .tile span{line-height:1.4}
+ #analysis h2{font-size:18px;line-height:1.4;overflow-wrap:anywhere}
+ #new{flex-shrink:0}
+ #live{font-size:13px}
+}
+@media print{#refine,#suggest{display:none}}
+#timing .intervalTitle{margin-top:25px}
+.windowLink{padding:0;height:34px;display:inline;color:var(--lime);font-size:14px}
+@media(max-width:390px){#timing th,#timing td{font-size:12px;padding:8px 2px}.windowLink{font-size:12px}}

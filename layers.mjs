@@ -1,6 +1,6 @@
-import {good,dist} from './engine.mjs?v=30'
-import {pair,mix,matchTime} from './physics.mjs'
-import {targets,groups,labels} from './program.mjs'
+import {good,dist} from './engine.mjs?v=40'
+import {pair,mix,matchTime} from './physics.mjs?v=40'
+import {targets,groups,labels} from './program.mjs?v=40'
 export function render(c,frames,r,data,j,opts){
  const ctx=c.getContext('2d'),p=frames[j].p,mode=opts.mode,u=Math.max(c.width,c.height)/465
  const lime='#bbfa55',blue='#5edaff',gold='#ffbe43',coral='#ff806c',white='#fff'
@@ -95,7 +95,7 @@ export function render(c,frames,r,data,j,opts){
  }
  skel(p,lime)
  if(r&&mode==='compare'){
- if(['push','side','plank'].includes(r.m)&&good(p[11+side])&&good(p[27+side]))line(p[11+side],p[27+side],gold,2,true)
+ if(['push','side','plank','inclinePush','declinePush','diamond','handPush','trxPress','renegade','tapPlank'].includes(r.m)&&good(p[11+side])&&good(p[27+side]))line(p[11+side],p[27+side],gold,2,true)
  const warn=r.notes.some(n=>n.flag&&Math.abs(n.t-frames[j].t)<.28)
  const angles=[['shoulder',11],['elbow',13],['hip',23],['knee',25]]
  for(const [name,id] of angles){

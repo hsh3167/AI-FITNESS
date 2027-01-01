@@ -1,4 +1,5 @@
-import {spec,moves,labels} from './program.mjs'
+import {minRange,stationNotes,intervalReview} from './stations.mjs?v=40'
+import {spec,moves,labels} from './program.mjs?v=40'
 export {moves}
 const rad=180/Math.PI,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 export function angle(a,b,c){
@@ -17,6 +18,11 @@ export function feature(p,i){
  const len=[s,h].every(good)&&dist(s,h)>6?dist(s,h):NaN
  const pair=(j,axis)=>[p[j],p[j+1]].every(good)?Math.abs(p[j][axis]-p[j+1][axis])/len:NaN
  return {knee:ang(h,k,a),hip:ang(s,h,k),elbow:ang(s,e,w),shoulder:ang(h,s,e),line:ang(s,h,a),
+ hand:good(w)&&good(s)?100*(s.y-w.y)/len:NaN,
+ hands:pair(15,'x')*100,feet:pair(27,'x')*100,
+ sidestep:good(a)&&good(h)?100*Math.abs(a.x-h.x)/len:NaN,
+ tap:good(w)&&good(p[12-i])?100*dist(w,p[12-i])/len:NaN,
+ reach:good(w)&&good(s)?100*Math.abs(w.x-s.x)/len:NaN,
  wristY:good(w)?w.y:NaN,overhead:good(w)?(s?.y-w.y)/len:NaN,tilt:Math.acos(Math.min(1,Math.abs(s?.y-h?.y)/len))*rad,
  rise:good(a)?-a.y:NaN,len,stance:pair(27,'x'),width:pair(11,'x'),pelvis:pair(23,'y'),
  sweep:[p[15],p[16],p[23],p[24]].every(good)?50*(p[15].x+p[16].x-p[23].x-p[24].x)/len:NaN}
@@ -87,7 +93,7 @@ function prep(frames,side){
  const size=Math.max(1,Math.round(.068/(frames[1]?.t||.125)))
  return a.map((f,j)=>{
  const row={...f}
- for(const k of ['knee','hip','line','elbow','shoulder','tilt','sweep','rise']){
+ for(const k of ['knee','hip','line','elbow','shoulder','tilt','sweep','rise','reach','hand','hands','feet','sidestep','tap']){
  if(!finite(f[k]))continue
  const win=a.slice(Math.max(0,j-size),j+size+1).map(x=>x[k]).filter(finite)
  row[k]=win.length<3?f[k]:(Q(win)+f[k])/2
@@ -108,16 +114,18 @@ export function analyze(frames,manual='',pick='auto'){
  let peak=d?.peak
  if(['press','bench','dumbbell','thrust','bug','bird'].includes(m)&&valid.length)peak=get(valid.slice(0,Math.min(3,valid.length)),key)<get(valid,key)
  const hold=d?.hold
- const reps=err||hold?[]:cycles(a,key,peak,m==='calf'?3:m==='crunch'?8:['thrust','bird','bug'].includes(m)?15:23)
+ const reps=err||hold?[]:cycles(a.map(f=>finite(f.tilt)?f:{...f,[key]:NaN}),key,peak,minRange(m))
  const notes=[],step=frames[1]?.t||.125
  const seconds=hold?valid.length*step:0
  if(!err&&!hold&&!reps.length)err='확인된 완전한 반복이 없어요. 시작 자세로 돌아오는 동작을 담거나 분석할 쪽을 바꿔 보세요.'
  const add=(r,title,msg,flag=true)=>notes.push({t:r.t,title,msg,flag})
  const first=hold?valid[0]:reps[0]
+ const windows=intervalReview(a,reps,step,key)
  if(!err){
+ stationNotes(m,a,other,reps,step,add)
  const width=get(a,'width')
  if(m==='push'&&a.filter(f=>finite(f.line)).length<a.length*.55)add(first,'발목 위치 확인 불가','팔꿈치로 횟수를 셌습니다. 몸통 정렬을 확인하려면 발목까지 담아 주세요.',false)
- if(['squat','goblet','split','lunge','hinge'].includes(m)&&width<.58){
+ if(['squat','goblet','split','lunge','hinge','frontSquat','backSquat','sumo','zercher','heelSquat','walkLunge','bagSquat','bagLunge','splitStatic','reverse','bagReverse','trxSquat','oneRdl','boxSquat'].includes(m)&&width<.58){
  const rising=reps.map(rep=>{
  const start=a.find(f=>f.t===rep.t)
  const mid=a.find(f=>f.t>rep.t&&f.t<rep.end&&f[key]>rep.min+rep.rom*.35)
@@ -126,17 +134,17 @@ export function analyze(frames,manual='',pick='auto'){
  if(rising)add(rising,'일어설 때 상체 기울기','가장 낮은 지점보다 상체가 '+Math.round(rising.change)+'° 더 숙여졌어요. 골반이 어깨보다 먼저 올라가는지 이 장면을 확인해 보세요.')
  }
  if((d.view==='측면'&&width>.65)||(d.view==='정면'&&width<.33))add(first,'촬영 방향 확인',d.view+' 촬영을 권장합니다. 각도와 좌우 비교가 부정확할 수 있어요.',false)
- if(['push','plank','side'].includes(m)){
+ if(['push','plank','side','inclinePush','declinePush','diamond','handPush','trxPress','renegade','tapPlank'].includes(m)){
  const bad=(hold?valid:reps).filter(x=>x.line<151).sort((a,b)=>a.line-b.line)[0]
  if(bad)add(bad,'몸통 정렬 확인','어깨·골반·발목 각도 '+Math.round(bad.line)+'°. 골반이 처지거나 먼저 들리는지 점선과 비교하세요.')
  }
- if(['press','raise','pull','jack'].includes(m)&&width>.48){
+ if(['press','raise','pull','jack','zpress','arnold','chin','trxHigh'].includes(m)&&width>.48){
  const r=reps.find(x=>x.delta>18)
  if(r)add(r,'양팔 움직임 확인',labels[key]+' 각도가 좌우 약 '+r.delta+'° 차이 납니다. 카메라가 정면인지 확인하고 양팔의 속도를 맞춰 보세요.')
  }
- if(m==='curl'&&range(a,'shoulder')>24)add(valid.reduce((p,x)=>x.shoulder>p.shoulder?x:p),'위팔 움직임','어깨 각도 변화가 큽니다. 팔꿈치가 앞으로 따라 나오는지 확인하세요.')
+ if(['curl','hammer','trxCurl'].includes(m)&&range(a,'shoulder')>24)add(valid.reduce((p,x)=>x.shoulder>p.shoulder?x:p),'위팔 움직임','어깨 각도 변화가 큽니다. 팔꿈치가 앞으로 따라 나오는지 확인하세요.')
  if(['hinge','swing'].includes(m)&&range(a,'knee')>46)add(first,'무릎 굽힘 확인','무릎 변화 폭이 큽니다. 엉덩이가 뒤로 이동하는지 확인하세요.')
- if(['row','raise','curl','press'].includes(m)&&range(a,'tilt')>18)add(valid.reduce((p,x)=>x.tilt>p.tilt?x:p),'몸통 반동 확인','동작 중 몸통의 기울기가 변합니다. 몸통을 고정한 상태에서도 같은 범위가 나오는지 비교하세요.')
+ if(['row','raise','curl','press','bbRow','bagRow','frontRaise','hammer','upright','arnold','zpress'].includes(m)&&range(a,'tilt')>18)add(valid.reduce((p,x)=>x.tilt>p.tilt?x:p),'몸통 반동 확인','동작 중 몸통의 기울기가 변합니다. 몸통을 고정한 상태에서도 같은 범위가 나오는지 비교하세요.')
  if(reps.length>=3){
  const base=Q(reps.slice(0,Math.ceil(reps.length/3)).map(r=>r.rom))
  const r=reps.slice(Math.ceil(reps.length/2)).find(r=>r.rom<base*.78)
@@ -150,5 +158,5 @@ export function analyze(frames,manual='',pick='auto'){
  }
  add(first,'동작 포인트',d.cue,false)
  }
- return {m,guess,side,key,a,other,reps,notes,err,coverage:Math.round(coverage*100),seconds,hold,peak,step,first:first?.t||0}
+ return {m,guess,side,key,a,other,reps,windows,notes,err,coverage:Math.round(coverage*100),seconds,hold,peak,step,first:first?.t||0}
 }

@@ -1,5 +1,5 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Formfit · 운동 자세 분석</title>
-<link rel="stylesheet" href="style.css?v=30"><link rel="stylesheet" href="studio.css?v=30">
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="theme-color" content="#101316"><link rel="manifest" href="formfit.webmanifest"><link rel="apple-touch-icon" href="appicon.png"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Formfit · 운동 자세 분석</title>
+<link rel="stylesheet" href="style.css?v=40"><link rel="stylesheet" href="studio.css?v=40">
 <header><div class="wrap bar"><a class="brand" href="./" aria-label="Formfit 홈"><svg viewBox="0 0 40 36" width="39" fill="#c0fa53"><path d="M10 3H40L36 11H7ZM5 15H31L27 23H12L8 33H0Z"/></svg>Formfit</a><nav><button id="home" class="on">자세 분석</button><button id="history">운동 기록</button></nav><button id="storage" class="outline"><i data-i="cloud"></i>저장 설정</button></div></header>
 <main class="wrap">
 <section id="landing">
@@ -9,12 +9,13 @@
 <g opacity=".94"><path d="M316 158L356 224L431 157L543 300L400 256L478 399L410 426"/><path d="M543 300V134 M400 256V400" stroke-dasharray="4 5" stroke-width="1.3" opacity=".74"/><path d="M460 274A63 63 0 0 1 430 311L400 256Z M502 248A66 66 0 0 1 543 234L543 300Z" fill="#c0fa53" fill-opacity=".18" stroke-width="1.4"/></g>
 <use href="#pt" x="316" y="158"/><use href="#pt" x="356" y="224"/><use href="#pt" x="431" y="157"/><use href="#pt" x="543" y="300"/><use href="#pt" x="400" y="256"/><use href="#pt" x="478" y="399"/><use href="#pt" x="410" y="426"/>
 </svg></div>
-<div class="copy"><div class="kicker"><span></span>FORMFIT 3.0</div><h1>운동 자세 분석</h1><p>운동 영상 하나로 반복 횟수와 관절 각도를 확인하고<br class="wide"> 내 자세에 맞는 교정 팁을 받아보세요.</p>
-<div class="actions"><button id="choose" class="lime"><i data-i="upload"></i>영상 선택</button><button class="glass" id="demo"><i data-i="play"></i>예시 영상 분석</button></div>
+<div class="copy"><div class="kicker"><span></span>FORMFIT 4.0</div><h1>운동 자세 분석</h1><p>운동 영상에서 반복 횟수와 관절 각도를 확인하세요.<br class="wide"> F45 기구 운동을 포함해 150종을 분석합니다.</p>
+<div class="actions"><button id="choose" class="lime"><i data-i="upload"></i>영상 선택</button><button class="glass capture" id="shoot"><i data-i="video"></i>바로 촬영</button><button class="glass" id="demo"><i data-i="play"></i>예시 영상 분석</button></div>
 <div class="prefs"><label for="fps">분석 속도</label><select id="fps"><option value="8">8 fps · 빠르게</option><option value="15">15 fps · 표준</option><option value="30">30 fps · 촘촘하게</option></select></div><small><i data-i="lock"></i>영상은 이 기기에서만 분석됩니다.</small></div>
 </div>
 <div class="row heading"><h2>운동 선택</h2><div class="mapTools"><button id="anatomy" class="flat"><svg viewBox="0 0 24 24" height="20" width="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4" r="2.6"/><path d="M2 8l7 2v4l-3 8m16-14-7 2v4l3 8M9 22l3-6 3 6"/></svg>근육 지도</button><button id="guide" class="flat"><i data-i="video"></i>촬영 가이드</button></div></div>
-<div class="filters" id="filters"></div><div id="cards"></div>
+<div class="finder"><input id="search" type="search" autocomplete="off" aria-label="운동 검색" placeholder="운동 검색   예) 스내치, TRX, row"><select id="equipment" aria-label="기구 필터"><option value="">모든 기구</option></select></div>
+<div class="filters" id="filters"></div><p id="found" aria-live="polite"></p><div id="cards"></div>
 </section>
 <section id="analysis" hidden>
 <div class="row"><h2 id="current">동작 분석 중</h2><button id="new" class="outline">새 영상 선택</button></div>
@@ -26,13 +27,13 @@
 </div>
 <div class="panel" id="sidebar">
 <div id="progress" aria-live="polite"><h3 id="status">모델 준비 중</h3><progress max="100" value="0"></progress><p>분석하는 동안 화면을 열어 두세요.</p><button class="outline" id="cancel">취소</button></div>
-<div id="result" hidden><div class="row"><label for="type">운동 종목</label><select id="type"></select></div><div class="row side"><label for="side">분석할 쪽</label><select id="side"><option value="auto">자동</option><option value="0">왼쪽</option><option value="1">오른쪽</option></select></div><p id="hint"></p><div id="stats"></div></div>
+<div id="result" hidden><input type="search" id="refine" aria-label="분석 종목 검색" placeholder="종목 변경   예) 로잉, 케틀벨" autocomplete="off"><div id="suggest" hidden></div><div class="row"><label for="type">운동 종목</label><select id="type"></select></div><div class="row side"><label for="side">분석할 쪽</label><select id="side"><option value="auto">자동</option><option value="0">왼쪽</option><option value="1">오른쪽</option></select></div><p id="hint"></p><div id="stats"></div></div>
 </div></div>
 <div id="timing" class="panel" hidden></div><div id="details"></div></section>
 <section id="records" hidden><div class="row"><h2>운동 기록</h2><button class="outline" id="load">기록 불러오기</button></div><p>이 브라우저에 저장된 최근 100건입니다. 예시 분석은 기록에서 제외됩니다.</p><div id="log"></div></section>
 <footer><span>Formfit &nbsp; / &nbsp; Motion Analysis</span><button id="info" class="flat">분석 기준 및 한계</button></footer>
 </main>
 <dialog><div class="row"><h2 id="dtitle"></h2><button id="close" aria-label="닫기" class="flat">✕</button></div><div id="body"></div></dialog>
-<input id="file" type="file" accept="video/*" hidden><input id="json" type="file" accept=".json,application/json" multiple hidden>
+<input id="camera" type="file" accept="video/*" capture="environment" hidden><input id="file" type="file" accept="video/*" hidden><input id="json" type="file" accept=".json,application/json" multiple hidden>
 <div id="toast" role="status" hidden></div>
-<script src="tf.js"></script><script src="backend.js"></script><script type="module" src="app.mjs?v=30"></script></html>
+<script src="tf.js"></script><script src="backend.js"></script><script type="module" src="app.mjs?v=40"></script></html>

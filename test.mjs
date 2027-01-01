@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {angle,cycles,identify,analyze} from './engine.mjs'
+import {angle,cycles,identify,analyze} from './engine.mjs?v=40'
 assert.equal(angle({x:1,y:0},{x:0,y:0},{x:0,y:1}),90)
 const samples=Array.from({length:73},(_,i)=>{
  const z=(1-Math.cos(i*Math.PI/12))/2
@@ -16,8 +16,8 @@ assert.equal(cycles(samples.slice(0,12),'knee').length,0)
 assert.equal(cycles(samples.filter(f=>f.t<1||f.t>2),'knee').length,2)
 assert.ok(analyze(samples.map(f=>({t:f.t,p:[]}))).err)
 console.log('10 checks passed')
-import {muscleMap,groups,targets} from './muscles.mjs'
-import {moves} from './engine.mjs'
+import {muscleMap,groups,targets} from './muscles.mjs?v=40'
+import {moves} from './engine.mjs?v=40'
 for (const [m,labels] of Object.entries(moves)){
  const map=muscleMap(m)
  assert.equal((map.match(/<figure>/g)||[]).length,2)
@@ -28,10 +28,10 @@ for (const [m,labels] of Object.entries(moves)){
    assert.ok(map.includes('data-muscle="'+id+'"'))
  }
 }
-console.log('All 32 muscle maps match their exercise labels and contain selectable paths.')
-import {segments,scaleOf,moment,com,derivatives,location,series,matchTime,phases} from './physics.mjs'
-import {autoIds,spec} from './program.mjs'
-assert.equal(Object.keys(spec).length,32)
+console.log('All 150 muscle maps match their exercise labels and contain selectable paths.')
+import {segments,scaleOf,moment,com,derivatives,location,series,matchTime,phases} from './physics.mjs?v=40'
+import {autoIds,spec} from './program.mjs?v=40'
+assert.equal(Object.keys(spec).length,150)
 assert.equal(autoIds.size,19)
 const near=(a,b)=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<1e-7,a+' != '+b)
 near(segments.reduce((n,row,i)=>n+row[1]*(i?2:1),0),1)
@@ -76,3 +76,56 @@ near(phases({reps})[1].rom,99)
 assert.equal(identify(samples.map(f=>({...f,tilt:NaN}))),'')
 assert.equal(identify(samples.map(f=>({...f,tilt:75,line:NaN,len:110,wristY:144,hip:176,elbow:165-70*f.z}))),'push')
 console.log('Catalog, motion, timing, missing data and mechanics checks passed.')
+
+import {featured,kit,matches} from './catalog.mjs?v=40'
+import {feature} from './engine.mjs?v=40'
+import {intervalReview,cadence,minRange} from './stations.mjs?v=40'
+assert.equal(new Set(Object.values(spec).map(x=>x.name)).size,150)
+assert.equal(feature(p,0).knee,180)
+for(const [id,d] of Object.entries(spec)){
+ assert.ok(d.name&&d.tip&&d.cue&&moves[id][2],id)
+ assert.ok(d.gear.length&&d.gear.every(k=>kit[k]),id)
+ assert.equal(new Set(targets[id]).size,4)
+ assert.ok(d.key in feature(p,0),id)
+ assert.ok(matches(d,d.name))
+ assert.ok(matches(d,d.english))
+ assert.ok(minRange(id)>0)
+ assert.ok(analyze(holds,id).hold||analyze(holds,id).err,id)
+}
+assert.ok(featured.every(id=>spec[id]))
+assert.ok(matches(spec.rowErg,'로잉','erg'))
+assert.ok(matches(spec.trxPike,'trx pike'))
+assert.ok(!matches(spec.trxRow,'row','erg'))
+function sequence(rate,length,fn){
+ return Array.from({length:rate*length},(_,i)=>{
+ const t=i/rate,z=(1-Math.cos(t*Math.PI*2))/2
+ const p=[]
+ const pt=(x,y)=>({x,y,v:.99})
+ for(let j=0;j<2;j++){
+ p[11+j]=pt(160+60*j,160);p[23+j]=pt(160+60*j,260)
+ p[13+j]=pt(135+110*j,200);p[15+j]=pt(120+140*j,260)
+ p[25+j]=pt(240+60*j,260);p[27+j]=pt(240+60*j,340)
+ fn(p,j,pt,z)
+ }
+ return {p,t}
+ })
+}
+for(const rate of [8,15,30]){
+ const rope=sequence(rate,21,(p,j,pt,z)=>p[15+j]=pt(115+150*j,250-50*(j?1-z:z)))
+ const r=analyze(rope,'ropeAlt','0')
+ assert.equal(r.reps.length,21);near(cadence(r.reps),60)
+ assert.equal(r.windows.early.n,10);assert.equal(r.windows.late.n,10)
+ assert.ok(r.notes.some(n=>n.title==='양손 타이밍'&&!n.flag))
+ assert.equal(intervalReview(r.a,r.reps,rate===8?.01:.001,r.key),null)
+ assert.equal(intervalReview(r.a.map(f=>({...f,hand:NaN})),r.reps,r.step,r.key),null)
+ const ski=sequence(rate,6,(p,j,pt,z)=>p[15+j]=pt(90+160*j,100+180*z))
+ assert.equal(analyze(ski,'skiErg').reps.length,6)
+ const erg=sequence(rate,6,(p,j,pt,z)=>{
+ const t=(50+90*z)*Math.PI/180
+ p[27+j]=pt(p[25+j].x-75*Math.cos(t),260+75*Math.sin(t))
+ })
+ assert.equal(analyze(erg,'rowErg').reps.length,6)
+ assert.equal(analyze(erg,'bikeErg').reps.length,5)
+ assert.equal(analyze(erg,'sledPush').seconds,6)
+}
+console.log('150 profiles and synthetic machine / rope sequences at 8, 15 and 30 fps passed.')

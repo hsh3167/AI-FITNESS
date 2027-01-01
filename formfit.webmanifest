@@ -1,0 +1,14 @@
+{
+  "name": "Formfit 운동 자세 분석",
+  "short_name": "Formfit",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d0f12",
+  "theme_color": "#101316",
+  "lang": "ko",
+  "icons": [
+    {"src":"appicon.png","type":"image/png","sizes":"512x512"},
+    {"src":"appicon192.png","type":"image/png","sizes":"192x192"}
+  ]
+}

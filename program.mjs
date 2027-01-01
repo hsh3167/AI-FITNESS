@@ -1,3 +1,4 @@
+import {extra,meta} from './catalog.mjs?v=40'
 // category, name, view, movement signal, targets (prime movers first), recording tip, cue
 const table={
  squat:[0,'스쿼트','측면','knee','quad glute add core','발과 머리까지 옆에서 담으세요.','발바닥 전체를 지지하고 골반과 어깨가 함께 올라오는지 확인하세요.'],
@@ -33,15 +34,16 @@ const table={
  bicycle:[3,'바이시클 크런치','측면','hip','oblique abs flex quad','선택한 다리를 한 번 접었다 펴는 동작을 셉니다.','목을 손으로 당기지 않고 상체를 회전하세요.'],
  bird:[3,'버드독','측면','hip+','glute back abs med','네발 기기 자세에서 카메라 쪽 다리를 뻗고 돌아오세요.','다리를 뻗을 때 골반이 기울거나 허리가 과하게 젖혀지는지 보세요.']
 }
-export const categories=['하체','상체','전신·유산소','코어']
-export const labels={knee:'무릎',hip:'고관절',elbow:'팔꿈치',shoulder:'어깨',line:'몸통 정렬',tilt:'몸통 기울기',rise:'발목 상승',sweep:'손의 좌우 이동'}
+Object.assign(table,extra)
+export const categories=['하체','상체','전신·유산소','코어','TRX','샌드백·볼','머신·썰매·로프']
+export const labels={hand:'손목 높이',hands:'양손 간격',feet:'양발 간격',sidestep:'발목 옆 이동',reach:'손의 뻗기',tap:'손과 반대 어깨 거리',knee:'무릎',hip:'고관절',elbow:'팔꿈치',shoulder:'어깨',line:'몸통 정렬',tilt:'몸통 기울기',rise:'발목 상승',sweep:'손의 좌우 이동'}
 export const spec={},targets={},moves={}
 export const autoIds=new Set('squat push lunge hinge press raise curl pull row burpee thruster climb jack high jump plank leg swing thrust'.split(' '))
 export function build(groups){
  for(const [id,[cat,name,view,signal,parts,tip,cue]] of Object.entries(table)){
  const keys=parts.split(' '),names=keys.map(k=>groups[k][0])
  const key=signal==='hold'?'line':signal.replace('+','')
- spec[id]={cat,name,view,key,peak:signal.endsWith('+'),hold:signal==='hold',unit:['rise','sweep'].includes(key)?'%':'°',tip,cue,auto:autoIds.has(id)}
+ spec[id]={...meta[id],cat,name,view,key,peak:signal.endsWith('+'),hold:signal==='hold',unit:['rise','sweep','hand','hands','feet','sidestep','reach','tap'].includes(key)?'%':'°',tip,cue,auto:autoIds.has(id)}
  targets[id]=keys
  moves[id]=[name,view,labels[key],names.slice(0,2).join(' · '),names.slice(2).join(' · '),tip,cue]
  }
