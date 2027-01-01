@@ -51,3 +51,18 @@
  .split3 .scale3{right:6px;bottom:6px}
  #space .split3 .scale3 button{width:29px;height:29px}
 }
+
+#liftDemo{color:var(--lime);font-size:14px}
+#tracker{padding:17px;margin:16px 0}
+#tracker h3{font-size:17px;margin:0}
+#tracker h3 span{font:700 10px Arial;letter-spacing:1px;border:1px solid #786343;border-radius:5px;color:#ffcb6c;padding:3px 5px;margin-left:4px;vertical-align:middle}
+#tracker p{color:#b6c0ca;font-size:13px;line-height:1.55;margin:9px 0 0}
+#tracker progress{margin:0;flex:1}
+#track{background:var(--lime);color:#132008;border:none;padding:0 14px}
+.gearOptions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.gearOptions select{border-radius:8px;color:#e6ebf0;background:#101418;height:42px;min-width:0;width:100%;font-size:15px;padding-left:9px;border:1px solid #40444b}
+.gearSummary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#27241f;border-radius:9px;padding:4px 10px;margin-top:10px;font-size:14px}
+.gearSummary b{color:#ffcb6c;margin-right:auto}
+.gearSummary button{font-size:14px}
+@media(max-width:950px){.grid #tracker{order:1;margin:0}.gearOptions select{font-size:16px}}
+@media(max-width:420px){#tracker{padding:14px}.gearSummary b{width:100%;padding-top:8px}.gearSummary{gap:3px}.gearSummary button{flex:1}}

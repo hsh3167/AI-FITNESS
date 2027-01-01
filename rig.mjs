@@ -1,7 +1,7 @@
 import {project3,joints3,usable} from './space.mjs'
 const lime='#c0fa53',blue='#53d1ff',ice='#dce9fa'
 const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2,z:(a.z+b.z)/2,v:Math.min(a.v,b.v)})
-export function drawRig(canvas,pts,yaw,pitch,zoom,selected){
+export function drawRig(canvas,pts,yaw,pitch,zoom,selected,gear){
  const w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d')
  const bg=ctx.createRadialGradient(w/2,h*.45,0,w/2,h*.5,w*.7)
  bg.addColorStop(0,'#1e2b38');bg.addColorStop(1,'#080d13')
@@ -81,5 +81,10 @@ export function drawRig(canvas,pts,yaw,pitch,zoom,selected){
   }
  }
  queue.sort(([a],[b])=>b-a).forEach(([,fn])=>fn())
+ if(gear&&usable(p[15+gear.side])){
+  const q=p[15+gear.side]
+  ctx.beginPath();ctx.arc(q.x,q.y,.077*scale,0,7)
+  ctx.lineWidth=.015*scale;ctx.strokeStyle='#ffbe43';ctx.stroke()
+ }
  ctx.restore()
 }

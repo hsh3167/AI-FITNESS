@@ -1,5 +1,5 @@
 import {good,dist} from './engine.mjs?v=401'
-import {pair,mix,matchTime} from './physics.mjs?v=401'
+import {pair,mix,matchTime} from './physics.mjs?v=42'
 import {targets,groups,labels} from './program.mjs?v=401'
 export function render(c,frames,r,data,j,opts){
  const ctx=c.getContext('2d'),p=frames[j].p,mode=opts.mode,u=Math.max(c.width,c.height)/465
@@ -79,10 +79,10 @@ export function render(c,frames,r,data,j,opts){
  for(const [field,col] of [['mass',lime],['gear',gold]]){
  for(let k=Math.max(1,j-Math.round(2/r.step));k<=j;k++)line(data[k-1][field],data[k][field],col,2)
  const point=data[j][field];dot(point,col,4)
- if(point)tag(point,field==='mass'?'COM':opts.gear==='manual'?'지정점':'손목',col,field==='mass'?1:-1)
+ if(point)tag(point,field==='mass'?'COM':opts.gear==='tracked'?(point.kind==='bb'?'바벨':'덤벨'):opts.gear==='manual'?'지정점':'손목',col,field==='mass'?1:-1)
  }
  const g=data[j].gear,anchor=p[opts.pivot+side]
- if(g&&good(anchor)){
+ if(g&&opts.gear!=='tracked'&&good(anchor)){
  line({x:g.x,y:0},{x:g.x,y:c.height},gold,1,true)
  line(anchor,{x:g.x,y:anchor.y},gold,1.7,true);dot(anchor,gold)
  }

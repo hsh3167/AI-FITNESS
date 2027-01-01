@@ -1,9 +1,10 @@
-import {setupViewer} from './viewer.mjs?v=412'
+import {setupEquipment} from './equipment.mjs?v=42'
+import {setupViewer} from './viewer.mjs?v=42'
 import {kit,matches,featured} from './catalog.mjs?v=401'
 import {countLabel} from './stations.mjs?v=401'
 import {spec,categories,labels,autoIds} from './program.mjs?v=401'
-import {createStudio} from './studio.mjs?v=401'
-import {render} from './layers.mjs?v=401'
+import {createStudio} from './studio.mjs?v=42'
+import {render} from './layers.mjs?v=42'
 import {muscleMap,focusMuscle} from './muscles.mjs?v=401'
 import {moves,analyze,good} from './engine.mjs?v=401'
 const $=s=>document.querySelector(s),v=$('video'),c=$('canvas'),ctx=c.getContext('2d')
@@ -72,12 +73,12 @@ query.oninput=equipment.onchange=()=>menu(allTab)
 menu()
 $('#mobileQR').onclick=()=>modal('휴대폰에서 열기','<img class="mobileLink" src="mobile.png" alt="Formfit 모바일 주소 QR 코드"><p>휴대폰 카메라로 QR 코드를 스캔하고 링크를 여세요. 영상 선택에서 갤러리의 운동 영상을 고르거나 바로 촬영을 누르세요.</p><p>영상과 기록은 기기 간에 자동으로 이동하지 않습니다.</p>')
 $('#guide').onclick=()=>modal('촬영 가이드','<h3>한 사람 · 한 종목</h3><p>휴대폰에서는 영상 선택으로 갤러리를 열거나 바로 촬영을 누르세요. 브라우저에 따라 파일 선택 화면이 열릴 수 있습니다. 카메라를 고정하고 전신과 기구를 담아 주세요. 운동 선택에서 종목을 누르면 권장 방향이 보입니다. 정지 동작은 실제 버티는 구간만, 반복 동작은 처음 자세로 돌아오기까지 찍으세요.</p><h3>분석 속도</h3><p>초당 8·15·30번 영상에서 표본을 뽑습니다. 원본보다 높은 설정은 새 정보를 만들 수 없고 처리 시간이 길어집니다. 최대 3분, MP4(H.264) 권장입니다.</p><h3>중량 분석</h3><p>측면 또는 정면에서 운동 방향과 나란한 기준 길이를 준비하세요. 운동역학에서 영상 위 양 끝점을 지정하고 실제 길이와 중량을 입력합니다.</p>')
-$('#info').onclick=()=>modal('분석 기준 및 한계','<p>2D 분석은 MoveNet 단일 인물 모델로 추정한 2D 관절과 운동 규칙을 사용합니다. 150종 중 '+autoIds.size+'가지가 자동 판별 후보이며 기구와 변형 동작은 직접 선택하세요. F45 추천은 수업에 활용할 수 있는 자체 선정 목록입니다. F45와 제휴한 서비스가 아닙니다. 여러 사람, 거울, 가림, 카메라 이동은 큰 오차를 만듭니다.</p><p>3D 분석 시작을 누르면 BlazePose GHUM Lite가 이 기기에서 골반 기준의 3차원 관절 위치를 추정합니다. 단일 카메라로 추정한 깊이는 실제 거리와 다를 수 있습니다. 3D 표에서 좌우는 모델이 추정한 신체 방향입니다. 반전 영상에서는 바뀔 수 있습니다.</p><p>팔꿈치와 무릎은 펴면 약 180°입니다. 몸통과 위팔 사이 각도를 어깨 각도로 표시합니다. 비교 점선은 자신의 첫 반복입니다. 버티기와 일부 이동 운동은 추적 가능 시간, 좌우 교대 동작은 선택한 쪽의 주기입니다. 백분율 변위는 화면상 몸통 길이 기준입니다.</p><p>근육은 운동별 대표 위치를 겹쳐 그립니다. 교정은 확인할 구간을 제시하는 시험용 규칙입니다. 통증이 있으면 동작을 멈추세요.</p><p><a href="https://www.kinovea.org/tools/references/2009%20-%20Winter%20-%20Table%204.1%20-%20Anthropometric%20data.pdf" target="_blank" rel="noopener">Winter 분절 자료</a> · <a href="https://www.acefitness.org/resources/everyone/exercise-library/" target="_blank" rel="noopener">ACE 운동 가이드</a> · <a href="./LICENSE-TensorFlow.txt">TensorFlow</a> · <a href="./LICENSE-Anatomy.txt">근육 지도</a></p>')
-let viewer,studio,rate=8,chosen='',frameIndex=0
+$('#info').onclick=()=>modal('분석 기준 및 한계','<p>2D 분석은 MoveNet 단일 인물 모델로 추정한 2D 관절과 운동 규칙을 사용합니다. 150종 중 '+autoIds.size+'가지가 자동 판별 후보이며 변형 동작은 직접 선택하세요. 기구 추적은 MobileNet V2로 영상 속 기구를 추정하고 손 주변의 윤곽을 찾습니다. 배경의 운동기구와 혼동할 수 있습니다. 기구 종류는 운동 종목 판정에 사용하지 않습니다. F45 추천은 수업에 활용할 수 있는 자체 선정 목록입니다. F45와 제휴한 서비스가 아닙니다. 여러 사람, 거울, 가림, 카메라 이동은 큰 오차를 만듭니다.</p><p>3D 분석 시작을 누르면 BlazePose GHUM Lite가 이 기기에서 골반 기준의 3차원 관절 위치를 추정합니다. 단일 카메라로 추정한 깊이는 실제 거리와 다를 수 있습니다. 3D 표에서 좌우는 모델이 추정한 신체 방향입니다. 반전 영상에서는 바뀔 수 있습니다.</p><p>팔꿈치와 무릎은 펴면 약 180°입니다. 몸통과 위팔 사이 각도를 어깨 각도로 표시합니다. 비교 점선은 자신의 첫 반복입니다. 버티기와 일부 이동 운동은 추적 가능 시간, 좌우 교대 동작은 선택한 쪽의 주기입니다. 백분율 변위는 화면상 몸통 길이 기준입니다.</p><p>근육은 운동별 대표 위치를 겹쳐 그립니다. 교정은 확인할 구간을 제시하는 시험용 규칙입니다. 통증이 있으면 동작을 멈추세요.</p><p><a href="https://www.kinovea.org/tools/references/2009%20-%20Winter%20-%20Table%204.1%20-%20Anthropometric%20data.pdf" target="_blank" rel="noopener">Winter 분절 자료</a> · <a href="https://www.acefitness.org/resources/everyone/exercise-library/" target="_blank" rel="noopener">ACE 운동 가이드</a> · <a href="./LICENSE-TensorFlow.txt">TensorFlow</a> · <a href="./LICENSE-Anatomy.txt">근육 지도</a></p>')
+let tracker,viewer,studio,rate=8,chosen='',frameIndex=0
 let session=0,url,frames=[],result,manual='',demo=false,running=false,localId,model
 const time=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 function clearVideo(){
- session++;viewer?.dispose();viewer=null;running=false;studio=null;c.onclick=null;c.style.pointerEvents='none';$('#studio').hidden=true;$('#studio').innerHTML='';$('#timing').hidden=true;v.pause();v.removeAttribute('src');v.load()
+ session++;tracker?.dispose();tracker=null;viewer?.dispose();viewer=null;running=false;studio=null;c.onclick=null;c.style.pointerEvents='none';$('#studio').hidden=true;$('#studio').innerHTML='';$('#timing').hidden=true;v.pause();v.removeAttribute('src');v.load()
  if(url)URL.revokeObjectURL(url)
  url=null;result=null;frames=[];ctx.clearRect(0,0,c.width,c.height)
 }
@@ -105,6 +106,8 @@ refine.oninput=()=>{
 refine.onkeydown=e=>{if(e.key==='Escape')closeSuggestions()}
 $('#choose').onclick=$('#new').onclick=()=>choose()
 $('#camera').onchange=$('#file').onchange=e=>{if(e.target.files[0])start(e.target.files[0],manual)}
+const squatCredit=$('#credit').innerHTML
+$('#liftDemo').onclick=()=>start(null,'deadlift',true)
 $('#demo').onclick=()=>start(null,'')
 $('#hero').ondragover=e=>e.preventDefault()
 $('#hero').ondrop=e=>{e.preventDefault();if(e.dataTransfer.files[0])start(e.dataTransfer.files[0],'')}
@@ -138,14 +141,15 @@ async function loadModel(){
  }
 }
 const controls=['#play','#speed','#seek']
-async function start(file,m){
+async function start(file,m,lift=false){
  clearVideo();const id=session;running=true;rate=+$('#fps').value;$('#side').value='auto';$('#sample').textContent=rate+' fps';localId=crypto.randomUUID();demo=!file
  show('analysis');$('#details').innerHTML='';$('#progress').hidden=false;$('#result').hidden=true;$('#credit').hidden=!demo
+ $('#credit').innerHTML=lift?'예시 · FitnessScape, <a href="https://www.youtube.com/watch?v=0I6q9NqK9tM">Half Rack Workout</a> · <a href="https://commons.wikimedia.org/wiki/File:Deadlift_-_exercise_demonstration_video.webm">데드리프트 발췌</a> · 축소, 무음 MP4 변환 · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>':squatCredit
  $('#current').textContent=demo?'예시 영상 분석':'영상 분석';$('#progress p').textContent='분석하는 동안 화면을 열어 두세요. 긴 영상은 8 fps를 권장합니다.';$('#status').textContent='영상 준비 중';$('#progress progress').value=0
  controls.forEach(k=>$(k).disabled=true);$('#seek').value=0;$('#time').textContent='0:00';$('#live').textContent='';v.playbackRate=1;$('#speed').textContent='1×'
  try{
  if(file)url=URL.createObjectURL(file)
- await waitFor('loadedmetadata',()=>{v.src=url||'./sample.mp4';v.load()})
+ await waitFor('loadedmetadata',()=>{v.src=url||(lift?'./lift.mp4':'./sample.mp4');v.load()})
  if(id!==session)return
  if(!v.videoWidth||!(v.duration>=1&&v.duration<=180.1))throw Error('길이가 1초~3분인 영상을 선택하세요.')
  $('#seek').max=v.duration
@@ -171,6 +175,8 @@ async function start(file,m){
  running=false;controls.forEach(k=>$(k).disabled=false)
  $('#progress').hidden=true;$('#result').hidden=false;report(m)
  if(typeof ResizeObserver!=='undefined')viewer=setupViewer($('#space'),v,frames,rate,c,t=>{v.pause();v.currentTime=t;sync()})
+ tracker=setupEquipment($('#tracker'),v,frames,rate,c,()=>{studio.applyTrack();viewer?.refresh()},jump)
+ if(lift)tracker.run()
  }catch(e){
  if(id!==session)return
  running=false;console.warn(e.stack);$('#status').textContent=/영상|길이/.test(e.message)?e.message:'분석 모델을 시작하지 못했어요. 최신 Chrome 또는 Safari에서 다시 열어 주세요.';$('#progress p').textContent='휴대폰에서 재생되지 않으면 H.264 방식의 MP4 파일로 다시 시도하세요.'

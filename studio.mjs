@@ -1,7 +1,7 @@
 import {rateUnit} from './stations.mjs?v=401'
 import {spec,labels} from './program.mjs?v=401'
-import {render} from './layers.mjs?v=401'
-import {segments,series,scaleOf,phases} from './physics.mjs?v=401'
+import {render} from './layers.mjs?v=42'
+import {segments,series,scaleOf,phases} from './physics.mjs?v=42'
 import {dist} from './engine.mjs?v=401'
 const $=s=>document.querySelector(s),finite=Number.isFinite,fmt=(x,n=1)=>finite(x)?x.toFixed(n):'—'
 const joints=['shoulder','elbow','hip','knee'],ids=[11,13,23,25]
@@ -30,7 +30,7 @@ export function createStudio(frames,r,jump,v,c){
  root.hidden=false
  root.innerHTML='<div class="layers">'+[['raw','원본'],['bones','골격'],['muscle','근육'],['compare','자세 비교'],['motion','운동역학']].map(([k,n])=>'<button data-mode="'+k+'" '+(!supported&&['muscle','compare'].includes(k)?'disabled':'')+'>'+n+'</button>').join('')+'</div><div class="caption" id="legend"></div><div id="angles"></div>'+
  '<div id="mech" hidden><div class="row"><h3>운동역학</h3><button class="flat" id="csv">CSV 저장</button></div>'+
- '<div class="controlGrid"><label>분석 관절<select id="joint">'+options+'</select></label><label>중량 위치<select id="gear"><option value="wrist">한쪽 손목</option><option value="bar">두 손목 중점</option><option value="manual">기구 직접 지정</option></select></label></div>'+
+ '<div class="controlGrid"><label>분석 관절<select id="joint">'+options+'</select></label><label>중량 위치<select id="gear"><option value="wrist">한쪽 손목</option><option value="bar">두 손목 중점</option><option value="tracked" disabled>기구 추적점</option><option value="manual">기구 직접 지정</option></select></label></div>'+
  '<div class="controlGrid"><label>기준 길이 (cm)<input id="ruler" type="number" placeholder="예) 45" min="0.1" max="1000" step="any"></label><label>외부 중량 (kg)<input type="number" id="loadKg" min="0.1" step="any" max="1000" placeholder="예) 10"></label></div>'+
  '<div class="marktools"><button class="outline" id="measure">기준선 찍기</button><button class="outline" id="mark" hidden>기구 중심 찍기</button><button class="flat" id="undo">마지막 점 취소</button><button class="flat" id="resetPts">초기화</button></div><p class="callout" id="steps" aria-live="polite"></p>'+
  '<div id="values"></div><h4>외부 중량의 중력 모멘트 · N·m</h4><div id="moments"></div><p>중량 × 9.80665 × 수평거리(m)의 절댓값입니다. 선택한 쪽 관절을 기준으로 한 외부 중량의 효과만 표시합니다. 인체 자체의 무게, 관성, 지면반력, 근육 힘을 포함한 순관절 모멘트는 계산하지 않습니다.</p>'+
@@ -94,7 +94,7 @@ export function createStudio(frames,r,jump,v,c){
  const at=d.mass?'무게중심 '+(d.mass.mirror?'한쪽 대칭 추정':'양쪽 추정'):'무게중심 추적 불가'
  const hint=action==='ruler'?'영상에서 기준 길이의 '+(points.length?'끝':'시작')+'점을 누르세요.':action==='gear'?'현재 프레임에서 기구의 중심을 누르세요.':
  (scale?'눈금 '+fmt(scale*1000,2)+' mm/px':'기준 길이 입력 후 기준선 양 끝을 찍으세요. 최소 15픽셀입니다.')+(modeM?' · 기구 표시 '+marks.length+'개 (2초 이내만 연결)':'')+(!kg?' · 모멘트는 중량 입력이 필요합니다.':'')
- $('#steps').textContent=hint
+ $('#steps').textContent=$('#gear').value==='tracked'&&!action?'기구 추적점은 손 주변의 영상 좌표입니다. 중력 모멘트 계산에는 기구 중심을 직접 지정하세요.':hint
  $('#values').innerHTML='<p>'+at+' · '+name(index())+'</p><div class="readings"><b>'+fmt(d.omega)+' °/s</b><b>'+fmt(d.alpha,0)+' °/s²</b></div>'
  $('#moments').innerHTML=d.torques.map((v,i)=>'<div>'+name(i)+'<b>'+fmt(v)+'</b></div>').join('')
  }
@@ -133,10 +133,17 @@ export function createStudio(frames,r,jump,v,c){
  $('#curve').onchange=()=>{if($('#curve').value!=='signal'&&!joints.includes($('#curve').value))setMode('motion');plot();update(j)}
  root.querySelectorAll('[data-mode]').forEach(el=>el.onclick=()=>setMode(el.dataset.mode))
  $('#csv').onclick=()=>{
- const header='time_s,model_side,shoulder_deg,elbow_deg,hip_deg,knee_deg,com_x_px,com_y_px,mirrored,load_x_px,load_y_px,load_source,load_kg,m_per_px,shoulder_Nm,elbow_Nm,hip_Nm,knee_Nm,selected_joint,omega_deg_s,alpha_deg_s,frame_width,frame_height,exercise,signal,signal_unit,signal_value'
- const rows=data.map((d,i)=>[d.t,r.side?'right':'left',...joints.map(k=>r.a[i][k]),d.mass?.x,d.mass?.y,d.mass?+d.mass.mirror:null,d.gear?.x,d.gear?.y,$('#gear').value,kg,scale,...d.torques,$('#joint').value,d.omega,d.alpha,c.width,c.height,r.m,r.m?r.key:'',r.m?(spec[r.m].unit==='%'?'pct_torso':'deg'):'',r.m?r.a[i][r.key]:null].map(x=>typeof x==='number'?finite(x)?+x.toFixed(7):'':x).join(','))
+ const header='time_s,model_side,shoulder_deg,elbow_deg,hip_deg,knee_deg,com_x_px,com_y_px,mirrored,load_x_px,load_y_px,load_source,load_kg,m_per_px,shoulder_Nm,elbow_Nm,hip_Nm,knee_Nm,selected_joint,omega_deg_s,alpha_deg_s,frame_width,frame_height,exercise,signal,signal_unit,signal_value,tracked_type,tracked_hand,tracked_x_px,tracked_y_px,tracked_sample'
+ const rows=data.map((d,i)=>[d.t,r.side?'right':'left',...joints.map(k=>r.a[i][k]),d.mass?.x,d.mass?.y,d.mass?+d.mass.mirror:null,d.gear?.x,d.gear?.y,$('#gear').value,kg,scale,...d.torques,$('#joint').value,d.omega,d.alpha,c.width,c.height,r.m,r.m?r.key:'',r.m?(spec[r.m].unit==='%'?'pct_torso':'deg'):'',r.m?r.a[i][r.key]:null,
+ frames[i].equipment?.kind,frames[i].equipment?(frames[i].equipment.side?'right':'left'):'',frames[i].equipment?.x,frames[i].equipment?.y,frames[i].equipment?(frames[i].equipment.interpolated?'linear':'observed'):''].map(x=>typeof x==='number'?finite(x)?+x.toFixed(7):'':x).join(','))
  const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([[header,...rows].join('\r\n')],{type:'text/csv'}));link.download='Formfit-motion.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  }
+ function applyTrack(){
+  $('#gear').querySelector('[value="tracked"]').disabled=false
+  $('#gear').value='tracked';$('#curve').value='gear';action=''
+  calculate();setMode('motion')
+ }
  massTable();calculate();setMode(mode)
- return {update,setMode,highlight(id){focus=id||'';setMode('muscle')}}
+ if(frames.some(f=>f.equipment))applyTrack()
+ return {update,setMode,applyTrack,highlight(id){focus=id||'';setMode('muscle')}}
 }

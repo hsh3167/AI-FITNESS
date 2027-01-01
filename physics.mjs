@@ -59,8 +59,8 @@ export function derivatives(a,key,j,step){
 export function series(frames,r,opts){
  const {scale,kg,mode,marks,joint}=opts
  return frames.map(({p,t},j)=>{
- const mass=com(p),gear=location(p,r.side,mode,t,marks)
- const torques=[11,13,23,25].map(i=>gear&&good(p[i+r.side])?moment(kg,gear.x-p[i+r.side].x,scale):null)
+ const mass=com(p),gear=mode==='tracked'?frames[j].equipment||null:location(p,r.side,mode,t,marks)
+ const torques=[11,13,23,25].map(i=>mode!=='tracked'&&gear&&good(p[i+r.side])?moment(kg,gear.x-p[i+r.side].x,scale):null)
  const [omega,alpha]=derivatives(r.a,joint,j,r.step)
  return {t,mass,gear,torques,omega,alpha}
  })

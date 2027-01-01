@@ -163,3 +163,33 @@ assert.equal(csv[34].split(',')[0],'0.12500')
 assert.ok(csv[34].split(',').slice(2).every(x=>!x))
 assert.ok(!csv.join('').includes('NaN'))
 console.log('3D rotation, angle, landmark visibility, filtering and export checks passed.')
+
+import {classify,locate,resample} from './tracking.mjs?v=42'
+const votes=(bb,db)=>Array.from({length:7},()=>[{bb,db},{bb,db}])
+assert.equal(classify(votes(.85,.05)),'bb')
+assert.equal(classify(votes(.08,.65)),'db')
+assert.equal(classify(votes(.45,.44)),null)
+assert.equal(classify(votes(.08,.04)),null)
+assert.equal(classify(votes(.7,.2).map(([a])=>[a,{bb:0,db:.1}])),null)
+const grip=[]
+grip[11]={x:40,y:10,v:1};grip[23]={x:40,y:70,v:1}
+grip[15]={x:80,y:60,v:1}
+const scene={width:160,height:120,data:new Uint8ClampedArray(160*120*4)}
+assert.equal(locate(scene,grip,0,'db'),null)
+assert.equal(locate(scene,grip,0,'bb'),null)
+scene.data.fill(255,160*4*64,160*4*67)
+assert.ok(Math.abs(locate(scene,grip,0,'bb').y-65)<=2)
+assert.equal(locate(scene,grip,1,'bb'),null)
+scene.data.fill(0)
+for(let y=0;y<120;y++)for(let x=0;x<160;x++)if(Math.hypot(x-84,y-58)<9)scene.data.fill(190,(y*160+x)*4,(y*160+x+1)*4)
+const center=locate(scene,grip,0,'db')
+assert.ok(center&&Math.hypot(center.x-84,center.y-58)<4)
+const path42=resample([{x:2,y:8},{x:4,y:0},null,{x:0,y:1}],Array.from({length:7},(_,i)=>({t:i/16})),'bb',0)
+assert.equal(path42[1].y,4)
+assert.ok(path42[1].interpolated)
+assert.deepEqual(path42.slice(3,6),[null,null,null])
+const tracked=series(holds.map((f,i)=>({...f,equipment:path42[i]})),hold,{joint:'knee',kg:10,scale,mode:'tracked',marks:[]})
+assert.equal(tracked[3].gear,null)
+assert.equal(tracked[1].gear.y,4)
+assert.ok(tracked[1].torques.every(x=>x===null))
+console.log('Equipment type, pixel alignment, occlusion, interpolation and torque exclusions passed.')

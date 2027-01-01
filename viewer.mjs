@@ -1,5 +1,5 @@
 import {angles3,csv3,filter3,infer3,joints3,region} from './space.mjs'
-import {drawRig} from './rig.mjs?v=412'
+import {drawRig} from './rig.mjs?v=42'
 
 const rad=Math.PI/180, hz=8
 let modelLoading
@@ -8,19 +8,7 @@ function load3(){
   .catch(err=>{modelLoading=null;throw err})
  return modelLoading
 }
-function waitEvent(el,name,signal,action){
- return new Promise((resolve,reject)=>{
-  const clear=()=>{
-   clearTimeout(timer);signal.removeEventListener('abort',fail)
-   el.removeEventListener('error',fail);el.removeEventListener(name,finish)
-  }
-  const fail=()=>{clear();reject(new Error('decode'))},finish=()=>{clear();resolve()}
-  const timer=setTimeout(fail,18000)
-  signal.addEventListener('abort',fail,{once:true})
-  el.addEventListener('error',fail,{once:true});el.addEventListener(name,finish,{once:true})
-  try{action()}catch{fail()}
- })
-}
+import {waitEvent} from './decode.mjs'
 async function calculate(source,frames,rate,w,h,signal,onProgress){
  const model=await load3()
  if(signal.aborted)return []
@@ -73,7 +61,7 @@ const template=`
  <div class="steps3"><button>이전 프레임</button><button>다음 프레임</button><button class="export3">3D CSV 저장</button></div>
  <div class="table3"><div><span>관절 각도</span><span>왼쪽</span><span>오른쪽</span><span>절대 차이</span></div>`+
  joints3.map(([name])=>'<button aria-pressed="false"><span>'+name+'</span><span></span><span></span><span></span></button>').join('')+`</div>
- <p class="help3">관절을 누르면 고리로 표시합니다. 좌우 차이는 표시된 각도 기준입니다. 회색 점선과 — 기호는 추정이 불확실한 부위입니다.</p>
+ <p class="help3">기구 추적 시 노란 고리는 해당 손의 3D 손목 추정 위치입니다. 기구 경로는 원본 화면에 표시합니다. 관절을 누르면 고리로 표시합니다. 좌우 차이는 표시된 각도 기준입니다. 회색 점선과 — 기호는 추정이 불확실한 부위입니다.</p>
  <p class="help3">골반 중심 기준의 상대 좌표입니다. 단일 영상에서 깊이를 추정하므로 가림이나 카메라 각도에 따라 오차가 생깁니다. 기존 자세 피드백과 반복 횟수는 2D 기준입니다.</p>
  </div>`
 export function setupViewer(root,video,frames,rate,c,jump){
@@ -88,6 +76,17 @@ export function setupViewer(root,video,frames,rate,c,jump){
  const paintSource=()=>{
   if(dead||preview.hidden||body.hidden||video.readyState<2||video.seeking)return
   g.drawImage(video,0,0,preview.width,preview.height)
+  const j=Math.min(frames.length-1,Math.round(video.currentTime*rate))
+  g.save();g.lineWidth=Math.max(2,c.width/160);g.strokeStyle=g.fillStyle='#ffbe43'
+  g.beginPath()
+  for(let i=Math.max(1,j-rate*2);i<=j;i++){
+   const a=frames[i-1].equipment,b=frames[i].equipment
+   if(a&&b){g.moveTo(a.x,a.y);g.lineTo(b.x,b.y)}
+  }
+  g.stroke()
+  const pt=frames[j].equipment
+  if(pt){g.beginPath();g.arc(pt.x,pt.y,2*g.lineWidth,0,7);g.fill();g.strokeStyle='#171810';g.lineWidth=1.5;g.stroke()}
+  g.restore()
  }
  all('.layout3 button').forEach((button,i)=>button.onclick=()=>{
   preview.hidden=i===0
@@ -102,7 +101,7 @@ export function setupViewer(root,video,frames,rate,c,jump){
   const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio)
   if(!w||!h)return
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
-  drawRig(canvas,series[index],yaw*rad,pitch*rad,zoom,selected)
+  drawRig(canvas,series[index],yaw*rad,pitch*rad,zoom,selected,frames[Math.min(frames.length-1,Math.round(index*rate/hz))].equipment)
   $('.camera3').textContent=Math.round(yaw)+'° / '+Math.round(pitch)+'°'
  }
  const format=x=>Number.isFinite(x)?Math.round(x)+'°':'—'
@@ -190,7 +189,7 @@ export function setupViewer(root,video,frames,rate,c,jump){
  }
  const observer=new ResizeObserver(redraw);observer.observe(canvas)
  video.addEventListener('pause',sync);video.addEventListener('play',sync)
- return {sync,dispose(){
+ return {sync,refresh(){index=-1;sync()},dispose(){
   dead=true;job?.abort();series=null;observer.disconnect()
   video.removeEventListener('pause',sync);video.removeEventListener('play',sync)
   root.hidden=true;root.replaceChildren()
